@@ -147,12 +147,12 @@ html:has(.portfolio-dialog[open]) {
   text-decoration: none;
 }
 
-/* The whole opening (nav, collage, intro and button) fits the first screen.
+/* The whole opening (nav, collage and intro) fits the first screen.
    The collage is 1230 by 880, so its width is capped at what the height left
-   over after --hero-chrome (the nav, intro and button) allows. svh leaves
-   room for phone browser toolbars; vh is the fallback for older browsers. */
+   over after --hero-chrome (the nav and intro) allows. svh leaves room for
+   phone browser toolbars; vh is the fallback for older browsers. */
 .portfolio-stage {
-  --hero-chrome: 260px;
+  --hero-chrome: 210px;
   max-width: min(1320px, max(240px, (100vh - var(--hero-chrome)) * 1230 / 880));
   max-width: min(1320px, max(240px, (100svh - var(--hero-chrome)) * 1230 / 880));
   margin: 0 auto;

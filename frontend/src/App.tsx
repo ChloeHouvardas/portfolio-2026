@@ -5,30 +5,13 @@ import { usePathname } from './router'
 const CloudsPage = lazy(() => import('./pages/Clouds/CloudsPage'))
 const PortfolioPage = lazy(() => import('./pages/Portfolio/PortfolioPage'))
 
-/** Shown while the portfolio chunk loads, in the same colours as the page. */
+/**
+ * Shown while the portfolio chunk loads: the page's paper colour and nothing
+ * else, so the first thing anyone sees is the real hero unfolding, not a
+ * stand-in name that then jumps to it.
+ */
 function HomeFallback() {
-  return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        display: 'grid',
-        placeItems: 'center',
-        background: '#e4e4e4',
-      }}
-    >
-      <h1
-        style={{
-          margin: 0,
-          color: '#2c1512',
-          fontFamily: "'Libre Caslon Text', Georgia, serif",
-          fontSize: 'clamp(2.5rem, 6vw, 3.5rem)',
-        }}
-      >
-        Chloe Houvardas
-      </h1>
-    </div>
-  )
+  return <div aria-hidden="true" style={{ position: 'fixed', inset: 0, background: '#e4e4e4' }} />
 }
 
 export default function App() {

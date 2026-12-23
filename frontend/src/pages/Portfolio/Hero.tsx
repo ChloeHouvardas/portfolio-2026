@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ART } from './art'
 import { COLLAGE } from './collage'
 import { INTRO } from './content'
@@ -11,8 +11,34 @@ const LINKS = [
   ['#contact', 'Contact'],
 ]
 
-export default function Hero() {
+/** Less than this share of the collage on screen and it folds itself away. */
+const FOLD_BELOW = 0.35
+
+/**
+ * The collage folds up as you scroll down past it and unfolds again when you
+ * come back. Reduced motion keeps it open: folding without the animation
+ * would only make it blink.
+ */
+function useFoldOnScroll() {
+  const stage = useRef<HTMLDivElement>(null)
   const [folded, setFolded] = useState(false)
+
+  useEffect(() => {
+    const el = stage.current
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const watch = new IntersectionObserver(
+      ([entry]) => setFolded(entry.intersectionRatio < FOLD_BELOW),
+      { threshold: [0, FOLD_BELOW, 1] },
+    )
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+
+  return { stage, folded }
+}
+
+export default function Hero() {
+  const { stage, folded } = useFoldOnScroll()
   const hop = useHop()
 
   return (
@@ -24,7 +50,7 @@ export default function Hero() {
           </a>
         ))}
       </nav>
-      <div className="portfolio-stage" data-folded={folded}>
+      <div ref={stage} className="portfolio-stage" data-folded={folded}>
         <div className="portfolio-collage">
           {COLLAGE.map((piece, i) => {
             const className = piece.fixed ? 'portfolio-piece portfolio-piece--fixed' : 'portfolio-piece'
@@ -66,9 +92,6 @@ export default function Hero() {
         </div>
       </div>
       <p className="portfolio-intro">{INTRO}</p>
-      <button type="button" className="portfolio-text-button" onClick={() => setFolded(!folded)}>
-        {folded ? 'Unfold it' : 'Fold it up'}
-      </button>
     </header>
   )
 }

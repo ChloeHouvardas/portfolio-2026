@@ -14,6 +14,14 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap"
     />
+    <script>
+      // Paint the home page's paper colour before any CSS or JS arrives, so a
+      // refresh never flashes white, or black in dark mode, ahead of the hero.
+      if (location.pathname !== '/clouds') {
+        document.documentElement.style.background = '#e4e4e4'
+        document.documentElement.style.colorScheme = 'light'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

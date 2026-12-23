@@ -31,10 +31,13 @@ test('home shows every section, and the collage folds and unfolds', async ({ pag
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
 
+  // No button: the collage folds as you scroll away and opens as you return.
   const stage = page.locator('.portfolio-stage')
-  await page.getByRole('button', { name: 'Fold it up' }).click()
+  await expect(page.getByRole('button', { name: /fold it/i })).toHaveCount(0)
+  await expect(stage).toHaveAttribute('data-folded', 'false')
+  await page.evaluate(() => window.scrollTo({ top: innerHeight * 1.5, behavior: 'instant' }))
   await expect(stage).toHaveAttribute('data-folded', 'true')
-  await page.getByRole('button', { name: 'Unfold it' }).click()
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await expect(stage).toHaveAttribute('data-folded', 'false')
 
   expect(errors).toEqual([])
@@ -502,7 +505,7 @@ test('the cardinal at the top hops and sings too', async ({ page }) => {
   await expect(bird).toHaveAttribute('data-hopping', 'false', { timeout: 3000 })
 })
 
-// The opening collage, name, intro and button all fit the first screen,
+// The opening collage, name and intro all fit the first screen,
 // including short laptop windows and phones held sideways.
 for (const [width, height] of [
   ...VIEWPORTS,
@@ -518,10 +521,64 @@ for (const [width, height] of [
     const box = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect)
     const nav = await box('.portfolio-nav')
     const collage = await box('.portfolio-collage')
-    const button = await box('.portfolio-hero > .portfolio-text-button')
+    const intro = await box('.portfolio-intro')
     expect(nav.top).toBeGreaterThanOrEqual(0)
     expect(collage.left).toBeGreaterThanOrEqual(0)
     expect(collage.right).toBeLessThanOrEqual(width)
-    expect(button.bottom).toBeLessThanOrEqual(height)
+    expect(intro.bottom).toBeLessThanOrEqual(height)
   })
 }
+
+// Refreshing should go straight from a blank page in the paper colour to the
+// real hero: never a plain dark name first, never unstyled text, never a
+// black or white flash in dark mode. The page's code and styles are slowed
+// down here so any in-between frame has time to show.
+test.describe('loading the page', () => {
+  test.use({ colorScheme: 'dark' })
+
+  test('shows no stand-in or unstyled name before the hero', async ({ page }) => {
+    await page.route(/PortfolioPage-.*\.js$/, async (route) => {
+      await new Promise((r) => setTimeout(r, 700))
+      await route.continue()
+    })
+    await page.route(/PortfolioPage-.*\.css$/, async (route) => {
+      await new Promise((r) => setTimeout(r, 1400))
+      await route.continue()
+    })
+    await page.addInitScript(() => {
+      const seen: string[] = []
+      ;(window as unknown as { __frames: string[] }).__frames = seen
+      const sample = () => {
+        const bg = getComputedStyle(document.documentElement).backgroundColor
+        if (document.body && bg !== 'rgb(228, 228, 228)') seen.push(`background ${bg}`)
+        const text = document.body?.innerText.trim()
+        if (text) {
+          const name = document.querySelector('.portfolio-name')
+          // Any text before the hero exists, or a name not yet in its cream colour.
+          if (!name) seen.push(`text before the hero: ${text.slice(0, 30)}`)
+          else if (getComputedStyle(name).color !== 'rgb(255, 251, 242)') seen.push('unstyled name')
+          else return
+        }
+        requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    })
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Chloe Houvardas' })).toBeVisible()
+    await expect(page.locator('.portfolio-name')).toHaveCSS('color', 'rgb(255, 251, 242)')
+    const frames = await page.evaluate(() => (window as unknown as { __frames: string[] }).__frames)
+    expect([...new Set(frames)]).toEqual([])
+  })
+})
+
+test.describe('the collage with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
+  test('stays open while scrolling, since folding would only blink', async ({ page }) => {
+    await page.goto('/')
+    const stage = page.locator('.portfolio-stage')
+    await page.evaluate(() => window.scrollTo({ top: innerHeight * 1.5, behavior: 'instant' }))
+    await page.waitForTimeout(300)
+    await expect(stage).toHaveAttribute('data-folded', 'false')
+  })
+})

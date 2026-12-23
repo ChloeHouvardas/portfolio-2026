@@ -92,7 +92,9 @@ export default function Experience() {
                     className={logo ? 'portfolio-logo' : 'portfolio-logo portfolio-logo--leaf'}
                     src={logo ?? ART[STAND_INS[i % STAND_INS.length]]}
                     alt=""
-                    loading="lazy"
+                    // Not lazy: a logo arriving late would shove everything
+                    // below it down in Safari, which has no scroll anchoring.
+                    decoding="async"
                   />
                 </div>
                 <div>

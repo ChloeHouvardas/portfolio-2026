@@ -76,11 +76,14 @@ test('a project opens from the keyboard and closes three ways', async ({ page })
   await expect(dialog).toHaveCount(0)
   await expect(prism).toBeFocused()
 
-  await prism.click()
+  // The cards drift, so skip Playwright's wait for them to hold still.
+  await prism.click({ force: true })
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(dialog).toHaveCount(0)
+  // Hidden is not gone: wait for the close event to unmount it before reopening.
+  await expect(page.locator('dialog.portfolio-dialog--project')).toHaveCount(0)
 
-  await prism.click()
+  await prism.click({ force: true })
   await expect(dialog).toBeVisible()
   await page.mouse.click(5, 5)
   await expect(dialog).toHaveCount(0)
@@ -88,18 +91,21 @@ test('a project opens from the keyboard and closes three ways', async ({ page })
   expect(errors).toEqual([])
 })
 
-test('the rest of the projects sit behind a button', async ({ page }) => {
+test('every project is out, and each one drifts', async ({ page }) => {
   await page.goto('/')
   const cards = page.locator('.portfolio-project')
-  await expect(cards).toHaveCount(8)
-  await expect(cards.first()).toContainText('Paper Cuts')
-
-  await page.getByRole('button', { name: 'Show 5 more projects' }).click()
   await expect(cards).toHaveCount(13)
+  await expect(cards.first()).toContainText('Paper Cuts')
   await expect(cards.last()).toContainText('Bias Buddy')
+  await expect(page.getByRole('button', { name: /more projects/ })).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Show fewer projects' }).click()
-  await expect(cards).toHaveCount(8)
+  const float = cards.nth(2).locator('.portfolio-project-float')
+  await cards.nth(2).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(float).toHaveCSS('animation-name', 'portfolio-drift')
+  const before = await float.evaluate((el) => getComputedStyle(el).transform)
+  await page.waitForTimeout(600)
+  const after = await float.evaluate((el) => getComputedStyle(el).transform)
+  expect(after).not.toBe(before)
 })
 
 test('every job has a logo, a term and a year', async ({ page }) => {
@@ -124,7 +130,8 @@ test('every job has a logo, a term and a year', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Education' })).toHaveCount(0)
 })
 
-test('the email dialog copies the address', async ({ page, context }) => {
+test('the email dialog copies the address', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium lets a test read the clipboard')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
   await page.getByRole('button', { name: 'Email' }).click()
@@ -134,15 +141,261 @@ test('the email dialog copies the address', async ({ page, context }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('work@chloehouvardas.com')
 })
 
-for (const width of [320, 390, 768, 1100, 1440]) {
-  test(`nothing spills sideways at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 })
-    await page.goto('/')
-    await page.getByRole('button', { name: 'Show 5 more projects' }).click()
-    await page.getByRole('button', { name: 'School, clubs and more about me' }).click()
-    const spill = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    )
-    expect(spill).toBe(0)
+const VIEWPORTS = [
+  [320, 568],
+  [375, 667],
+  [390, 844],
+  [768, 1024],
+  [1024, 768],
+  [1280, 800],
+  [1512, 860],
+  [1920, 1080],
+] as const
+
+/** Scrolls top to bottom so every lazy image loads, then waits for them. */
+async function loadEverything(page: Page) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  for (let y = 0; y < height; y += 400) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
+  }
+  await page.waitForFunction(() =>
+    [...document.images].every((img) => img.complete || img.loading === 'lazy'),
+  )
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+}
+
+for (const [width, height] of VIEWPORTS) {
+  test.describe(`at ${width}×${height}`, () => {
+    test.use({ viewport: { width, height }, contextOptions: { reducedMotion: 'reduce' } })
+
+    test('nothing spills sideways', async ({ page }) => {
+      await page.goto('/')
+      await page.getByRole('button', { name: 'School, clubs and more about me' }).click()
+      const spill = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(spill).toBe(0)
+    })
+
+    // Samples points across every line of text and asks the browser what is
+    // painted on top there. Art, or another block of text, means it's covered.
+    test('no text is covered by art or other text', async ({ page }) => {
+      await page.goto('/')
+      await loadEverything(page)
+      const covered = await page.evaluate(() => {
+        const unblock = document.createElement('style')
+        unblock.textContent = '* { pointer-events: auto !important; }'
+        document.head.append(unblock)
+
+        const paints = (el: Element) => {
+          if (el.matches('img, svg, iframe, video, canvas')) return true
+          const bg = getComputedStyle(el).backgroundColor
+          if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return !el.matches('html, body, .portfolio-page')
+          return [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())
+        }
+
+        const problems: string[] = []
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = node.textContent!.trim()
+          const owner = node.parentElement!
+          if (!text || owner.closest('[aria-hidden="true"], dialog, .sr-only, script, style')) continue
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          owner.scrollIntoView({ block: 'center', behavior: 'instant' })
+          for (const r of range.getClientRects()) {
+            if (r.width < 2 || r.height < 2) continue
+            const y = r.top + r.height / 2
+            for (const x of [r.left + 3, r.left + r.width / 2, r.right - 3]) {
+              if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) continue
+              const hit = document.elementFromPoint(x, y)
+              if (!hit || owner.contains(hit) || hit.contains(owner)) continue
+              const card = owner.closest('.portfolio-project')
+              if (card && card.contains(hit)) continue
+              if (paints(hit)) {
+                problems.push(`“${text.slice(0, 24)}” under ${hit.tagName.toLowerCase()}.${hit.className}`)
+                break
+              }
+            }
+          }
+        }
+        unblock.remove()
+        return [...new Set(problems)]
+      })
+      expect(covered).toEqual([])
+    })
+
+    test('the cardinal is whole and clear of the contact links', async ({ page }) => {
+      await page.goto('/')
+      await loadEverything(page)
+      const bird = page.locator('.portfolio-pile-bird')
+      await bird.scrollIntoViewIfNeeded()
+      const { birdBox, pileBox, links, birdOnTop } = await page.evaluate(() => {
+        const box = (el: Element) => el.getBoundingClientRect().toJSON() as DOMRect
+        const b = document.querySelector('.portfolio-pile-bird')!
+        const r = b.getBoundingClientRect()
+        const unblock = document.createElement('style')
+        unblock.textContent = '* { pointer-events: auto !important; }'
+        document.head.append(unblock)
+        // The bird's chest, head and tail should be the topmost thing painted.
+        const onTop = [
+          [0.6, 0.35],
+          [0.45, 0.55],
+          [0.3, 0.75],
+        ].every(([fx, fy]) => b.contains(document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy)))
+        unblock.remove()
+        return {
+          birdBox: box(b),
+          pileBox: box(document.querySelector('.portfolio-pile')!),
+          // The text itself, not the full-width block it sits in.
+          links: [...document.querySelectorAll('#contact h2, #contact li > *')].map((el) => {
+            const range = document.createRange()
+            range.selectNodeContents(el)
+            return range.getBoundingClientRect().toJSON() as DOMRect
+          }),
+          birdOnTop: onTop,
+        }
+      })
+      expect(birdOnTop).toBe(true)
+      // Inside the pile, so it is never clipped.
+      expect(birdBox.top).toBeGreaterThanOrEqual(pileBox.top)
+      expect(birdBox.right).toBeLessThanOrEqual(pileBox.right + 1)
+      for (const l of links) {
+        const overlaps =
+          l.left < birdBox.right && l.right > birdBox.left && l.top < birdBox.bottom && l.bottom > birdBox.top
+        expect(overlaps).toBe(false)
+      }
+    })
+
+    test('project cards never overlap one another', async ({ page }) => {
+      await page.goto('/')
+      await loadEverything(page)
+      const boxes = await page
+        .locator('.portfolio-project')
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect))
+      // 20px of room for the drift, which moves a card at most 14px.
+      const pad = 20
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i]
+          const b = boxes[j]
+          const overlap =
+            a.left - pad < b.right && a.right + pad > b.left && a.top - pad < b.bottom && a.bottom + pad > b.top
+          expect(overlap, `cards ${i} and ${j}`).toBe(false)
+        }
+      }
+    })
   })
 }
+
+test('skills drift on their own and spread away from the mouse', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  const list = page.locator('.portfolio-wind')
+  await list.scrollIntoViewIfNeeded()
+  await expect(list.locator('li > span').first()).toHaveCSS('animation-name', 'portfolio-bob')
+
+  const react = list.locator('li', { hasText: /^React$/ })
+  const laravel = list.locator('li', { hasText: /^Laravel$/ })
+  const a = (await laravel.boundingBox())!
+  const b = (await react.boundingBox())!
+  // Halfway between two neighbours, so each should lean away from the other.
+  await page.mouse.move(a.x - 200, a.y - 200)
+  await page.mouse.move((a.x + a.width / 2 + b.x + b.width / 2) / 2, (a.y + b.y + b.height) / 2, {
+    steps: 6,
+  })
+  const push = (li: typeof react) =>
+    li.evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue('--px') || '0'))
+  await expect.poll(() => push(laravel)).toBeLessThan(0)
+  await expect.poll(() => push(react)).toBeGreaterThan(0)
+
+  // Words far from the mouse stay put.
+  expect(await push(list.locator('li', { hasText: /^Playwright$/ }))).toBe(0)
+
+  // Leaving the words lets them settle back.
+  await page.mouse.move(5, 5, { steps: 4 })
+  await expect.poll(() => push(laravel)).toBe(0)
+})
+
+test.describe('on a touch screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  test.skip(({ browserName }) => browserName === 'firefox', 'Firefox does not emulate mobile')
+
+  test('a tap scatters the skills, then they drift back', async ({ page }) => {
+    await page.goto('/')
+    const word = page.locator('.portfolio-wind li', { hasText: /^TypeScript$/ })
+    await word.scrollIntoViewIfNeeded()
+    const box = (await word.boundingBox())!
+    await page.touchscreen.tap(box.x + box.width + 6, box.y + box.height / 2)
+    const pushed = () =>
+      word.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--px') || '0')
+    await expect.poll(async () => parseFloat(await pushed())).toBeLessThan(0)
+    await expect.poll(async () => parseFloat(await pushed()), { timeout: 3000 }).toBe(0)
+  })
+
+  test('pressing a project card gives feedback instead of hover, and opens it', async ({ page }) => {
+    await page.goto('/')
+    const card = page.locator('.portfolio-project', { hasText: 'Orca' })
+    await card.scrollIntoViewIfNeeded()
+    // No hover lift on touch screens.
+    await expect(card.locator('.portfolio-project-float')).toHaveCSS('scale', 'none')
+    await card.locator('.portfolio-project-picture').tap({ force: true })
+    await expect(page.getByRole('dialog', { name: 'Orca' })).toBeVisible()
+  })
+
+  test('swiping over drifting cards and skills still scrolls the page', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Scroll gestures need the Chromium DevTools protocol')
+    await page.goto('/')
+    const cdp = await page.context().newCDPSession(page)
+    for (const target of ['.portfolio-project:nth-child(3)', '.portfolio-wind']) {
+      const el = page.locator(target)
+      await el.scrollIntoViewIfNeeded()
+      const box = (await el.boundingBox())!
+      const before = await page.evaluate(() => window.scrollY)
+      await cdp.send('Input.synthesizeScrollGesture', {
+        x: Math.round(box.x + box.width / 2),
+        y: Math.round(Math.min(box.y + box.height / 2, 700)),
+        yDistance: -300,
+        gestureSourceType: 'touch',
+        speed: 1200,
+      })
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 150)
+    }
+  })
+})
+
+test('a mouse over a card stops its drift and lifts it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  const card = page.locator('.portfolio-project', { hasText: 'Helios' })
+  await card.scrollIntoViewIfNeeded()
+  await card.locator('.portfolio-project-picture').hover({ force: true })
+  const float = card.locator('.portfolio-project-float')
+  await expect(float).toHaveCSS('animation-play-state', 'paused')
+  await expect(float).toHaveCSS('scale', '1.035')
+})
+
+test.describe('with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 1280, height: 800 } })
+
+  test('nothing drifts and the mouse leaves the skills alone', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.portfolio-project-float').first()).toHaveCSS('animation-name', 'none')
+    await expect(page.locator('.portfolio-wind li > span').first()).toHaveCSS('animation-name', 'none')
+
+    const word = page.locator('.portfolio-wind li', { hasText: /^React$/ })
+    await word.scrollIntoViewIfNeeded()
+    const box = (await word.boundingBox())!
+    await page.mouse.move(box.x - 10, box.y + box.height / 2, { steps: 4 })
+    await page.waitForTimeout(200)
+    expect(await word.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--px'))).toBe('')
+  })
+})
+
+test('a link straight to a section opens at that section', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#contact')
+  await expect(page.locator('#contact')).toBeInViewport()
+  await page.goto('/#skills')
+  await expect(page.getByRole('heading', { name: 'Skills' })).toBeInViewport()
+})

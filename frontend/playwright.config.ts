@@ -27,5 +27,12 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    // Safari's engine, for the home page. The clouds page is WebGL and keeps
+    // its screenshot diffs to Chromium.
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+      testMatch: 'portfolio.spec.ts',
+    },
   ],
 })

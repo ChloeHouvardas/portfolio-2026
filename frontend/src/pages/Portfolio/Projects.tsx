@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ART } from './art'
 import ProjectDialog from './ProjectDialog'
-import { FEATURED, MORE, type Project } from './projects'
+import { FEATURED, MORE, type Project } from './projectData'
 
 function Card({ project: p, onOpen }: { project: Project; onOpen: () => void }) {
   return (

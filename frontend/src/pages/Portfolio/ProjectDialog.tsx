@@ -1,5 +1,5 @@
 import Dialog from './Dialog'
-import type { MediaItem, Project } from './projects'
+import type { MediaItem, Project } from './projectData'
 
 const EMBED_SRC = {
   vimeo: (id: string) => `https://player.vimeo.com/video/${id}?dnt=1`,

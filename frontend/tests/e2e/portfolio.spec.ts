@@ -267,6 +267,48 @@ for (const [width, height] of VIEWPORTS) {
       }
     })
 
+    test('the contact icons are clickable and clear of the leaves', async ({ page }) => {
+      await page.goto('/')
+      await loadEverything(page)
+      const links = page.locator('.portfolio-contact-links .portfolio-icon-link')
+      await expect(links).toHaveCount(3)
+      await links.first().scrollIntoViewIfNeeded()
+      for (const name of ['Email', 'LinkedIn', 'GitHub']) {
+        await expect(page.locator('#contact').getByRole(name === 'Email' ? 'button' : 'link', { name })).toBeVisible()
+      }
+      const problems = await page.evaluate(() => {
+        const unblock = document.createElement('style')
+        unblock.textContent = '* { pointer-events: auto !important; }'
+        document.head.append(unblock)
+        const out: string[] = []
+        const art = [...document.querySelectorAll('.portfolio-pile img')].map((img) => ({
+          img,
+          r: img.getBoundingClientRect(),
+        }))
+        for (const link of document.querySelectorAll('.portfolio-contact-links .portfolio-icon-link')) {
+          const r = link.getBoundingClientRect()
+          const name = link.getAttribute('aria-label')
+          // Is the badge itself what a tap at its centre and edges would hit?
+          for (const [x, y] of [
+            [r.left + r.width / 2, r.top + r.height / 2],
+            [r.left + 8, r.top + r.height / 2],
+            [r.right - 8, r.top + r.height / 2],
+          ]) {
+            if (!link.contains(document.elementFromPoint(x, y))) out.push(`${name} is under something`)
+          }
+          // And no leaf or the bird even touches it.
+          for (const { img, r: a } of art) {
+            if (a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top) {
+              out.push(`${name} overlaps ${img.className || 'the cardinal'}`)
+            }
+          }
+        }
+        unblock.remove()
+        return [...new Set(out)]
+      })
+      expect(problems).toEqual([])
+    })
+
     test('project cards never overlap one another', async ({ page }) => {
       await page.goto('/')
       await loadEverything(page)

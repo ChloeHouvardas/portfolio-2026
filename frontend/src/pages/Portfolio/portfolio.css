@@ -535,25 +535,67 @@ html:has(.portfolio-dialog[open]) {
   font-size: clamp(2.6rem, 6.5vw, 5.25rem);
 }
 
-.portfolio-contact ul {
+.portfolio-contact-links {
   position: relative;
   z-index: 1;
-  display: grid;
-  justify-items: start;
-  margin-top: 16px;
-  font-size: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 22px !important;
 }
 
-.portfolio-contact li > :is(a, button) {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+/* Round cream badges, so they read clearly against the leaves below. */
+.portfolio-page .portfolio-icon-link {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid rgb(125 20 16 / 0.28);
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--red);
+  box-shadow: 0 3px 10px rgb(44 21 18 / 0.14);
+  transition:
+    translate 0.35s var(--spring),
+    rotate 0.35s var(--spring),
+    scale 0.15s,
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.portfolio-icon-link svg {
+  width: 26px;
+  height: 26px;
+}
+
+.portfolio-page .portfolio-icon-link:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Mouse: the badge lifts and tips like a leaf caught by a breeze. */
+@media (hover: hover) {
+  .portfolio-page .portfolio-icon-link:hover {
+    translate: 0 -4px;
+    rotate: -6deg;
+    background: var(--red);
+    color: var(--cream);
+  }
+}
+
+/* Touch: no hover, so it presses in under your finger instead. */
+@media (hover: none) {
+  .portfolio-page .portfolio-icon-link:active {
+    scale: 0.92;
+    background: var(--red);
+    color: var(--cream);
+  }
 }
 
 .portfolio-pile {
   position: relative;
   height: 480px;
-  margin-top: -60px;
+  margin-top: -10px;
   overflow: hidden;
   pointer-events: none;
 }
@@ -759,7 +801,7 @@ html:has(.portfolio-dialog[open]) {
 
   .portfolio-pile {
     height: 520px;
-    margin-top: -170px;
+    margin-top: -90px;
   }
 
   .portfolio-pile-bird {
@@ -843,7 +885,7 @@ html:has(.portfolio-dialog[open]) {
   }
 
   .portfolio-pile {
-    margin-top: -230px;
+    margin-top: -120px;
   }
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { MailIcon } from './ContactIcons'
 import Dialog from './Dialog'
 
 // Built at runtime so the real address never appears in the markup.
@@ -48,11 +49,13 @@ export default function EmailButton() {
     <>
       <button
         type="button"
-        className="portfolio-link-button"
+        className="portfolio-icon-link"
+        aria-label="Email"
+        title="Email"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        Email
+        <MailIcon />
       </button>
       {open && (
         <Dialog

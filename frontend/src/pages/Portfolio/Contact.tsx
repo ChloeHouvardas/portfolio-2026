@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { ART, type ArtName } from './art'
 import { LEAF_PILE } from './collage'
+import { GitHubIcon, LinkedInIcon } from './ContactIcons'
 import EmailButton from './EmailButton'
 
 /** Leaves drawn in front of the cardinal's feet, in % of the bird's box. */
@@ -15,22 +16,32 @@ export default function Contact() {
     <footer id="contact" className="portfolio-contact" aria-labelledby="contact-title">
       <div className="portfolio-column">
         <h2 id="contact-title">Come say hello</h2>
-        <ul>
+        <ul className="portfolio-contact-links">
           <li>
             <EmailButton />
           </li>
           <li>
             <a
+              className="portfolio-icon-link"
               href="https://www.linkedin.com/in/chloe-houvardas/"
               target="_blank"
               rel="noreferrer noopener"
+              aria-label="LinkedIn"
+              title="LinkedIn"
             >
-              LinkedIn
+              <LinkedInIcon />
             </a>
           </li>
           <li>
-            <a href="https://github.com/ChloeHouvardas" target="_blank" rel="noreferrer noopener">
-              GitHub
+            <a
+              className="portfolio-icon-link"
+              href="https://github.com/ChloeHouvardas"
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="GitHub"
+              title="GitHub"
+            >
+              <GitHubIcon />
             </a>
           </li>
         </ul>

@@ -27,7 +27,7 @@ test('home shows every section, and the collage folds and unfolds', async ({ pag
 
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Chloe Houvardas' })).toBeVisible()
-  for (const name of ['Projects', 'Where I’ve perched', 'Skills', 'Come say hello']) {
+  for (const name of ['Projects', 'Where I’ve perched', 'More about me', 'Skills', 'Come say hello']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
 
@@ -125,12 +125,20 @@ test('every job has a logo, a term and a year', async ({ page }) => {
   ].entries()) {
     await expect(jobs.nth(i)).toContainText(text)
   }
+})
 
-  const more = page.getByRole('button', { name: 'School, clubs and more about me' })
-  await more.click()
-  await expect(page.getByRole('heading', { name: 'Education' })).toBeVisible()
-  await page.getByRole('button', { name: 'Show less' }).click()
-  await expect(page.getByRole('heading', { name: 'Education' })).toHaveCount(0)
+test('more about me lists everything without a click', async ({ page }) => {
+  await page.goto('/')
+  const more = page.getByRole('region', { name: 'More about me' })
+  for (const name of ['Education', 'Earlier jobs', 'Clubs', 'Articles I’m in']) {
+    await expect(more.getByRole('heading', { name })).toBeVisible()
+  }
+  await expect(more.locator('.portfolio-entries li')).toHaveCount(9)
+  await expect(more.getByRole('list', { name: 'Fun facts' }).getByRole('listitem')).toHaveCount(4)
+
+  const articles = more.locator('.portfolio-clippings').getByRole('link')
+  await expect(articles).toHaveCount(5)
+  await expect(articles.first()).toHaveAttribute('href', /queensjournal\.ca/)
 })
 
 test('the email dialog copies the address', async ({ page, context, browserName }) => {
@@ -173,7 +181,6 @@ for (const [width, height] of VIEWPORTS) {
 
     test('nothing spills sideways', async ({ page }) => {
       await page.goto('/')
-      await page.getByRole('button', { name: 'School, clubs and more about me' }).click()
       const spill = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )

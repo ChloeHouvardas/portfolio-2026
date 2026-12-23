@@ -57,106 +57,108 @@ const LOGO_FILES = import.meta.glob<string>('./media/logos/*.{svg,png,webp,jpg}'
   import: 'default',
 })
 
+const ARTICLE_FILES = import.meta.glob<string>('./media/articles/*.{svg,png,webp,jpg}', {
+  eager: true,
+  import: 'default',
+})
+
+function fileNamed(files: Record<string, string>, id: string): string | undefined {
+  const path = Object.keys(files).find((p) => p.split('/').pop()?.startsWith(`${id}.`))
+  return path && files[path]
+}
+
 /** Any image dropped in media/logos and named after a job id is picked up. */
-export function logoFor(id: string): string | undefined {
-  const path = Object.keys(LOGO_FILES).find((p) => p.startsWith(`./media/logos/${id}.`))
-  return path && LOGO_FILES[path]
-}
+export const logoFor = (id: string) => fileNamed(LOGO_FILES, id)
 
+/** The same for media/articles and article ids. */
+export const pictureFor = (id: string) => fileNamed(ARTICLE_FILES, id)
+
+/** One line in "More about me": the place first, then the role. */
 export interface Entry {
-  title: string
   place: string
+  role: string
   when: string
-  detail?: string
+  logo?: string
 }
 
-export const EARLIER_JOBS: Entry[] = [
+export const SCHOOLS: Entry[] = [
   {
-    title: 'Volleyball Coach',
-    place: 'JAM',
-    when: 'Apr – Sep 2024',
-    detail: 'Volleyball training for adult athletes',
-  },
-  {
-    title: 'Software Engineer Intern',
-    place: 'Digitera.Interactive',
-    when: 'Jun – Sep 2023',
-    detail: 'Marketplace platform for high school events',
-  },
-  {
-    title: 'Software Engineer Intern',
-    place: 'Digitera.Interactive',
-    when: 'Feb – Jun 2022',
-    detail: 'Co-op, remote',
-  },
-]
-
-export const SCHOOLS: (Entry & { logo: string })[] = [
-  {
-    title: 'Bachelor of Computer Science',
     place: 'Queen’s University',
+    role: 'Computer Science, AI specialization, Statistics minor',
     when: '2023 – 2028',
-    detail: 'Minor in Statistics, Specialization in Artificial Intelligence',
     logo: queensCrest,
   },
   {
-    title: 'Exchange Semester',
     place: 'Korea University',
+    role: 'Exchange semester',
     when: 'Fall 2025',
     logo: koreaUniversitySymbol,
   },
 ]
 
+export const EARLIER_JOBS: Entry[] = [
+  { place: 'JAM', role: 'Volleyball Coach', when: '2024' },
+  { place: 'Digitera.Interactive', role: 'Software Engineer Intern, twice', when: '2022, 2023' },
+]
+
 export const CLUBS: Entry[] = [
   {
-    title: 'Director of Developers',
-    place: 'Queen’s Technology & Media Association (QTMA)',
-    when: 'Mar 2024 – Present',
-    detail: 'Previously Co-Chair (2025–2026) and Developer on Team Nucleus (2024–2025)',
+    place: 'Queen’s Technology & Media Association',
+    role: 'Director of Developers, formerly Co-Chair, Developer',
+    when: '2024 – now',
   },
-  { title: 'Member', place: 'Rewriting the Code', when: 'Jul 2024 – Present' },
-  {
-    title: 'Technical Consultant',
-    place: 'Queen’s Startup Consulting (QSC)',
-    when: 'Mar 2024 – Mar 2025',
-  },
-  {
-    title: 'Artificial Intelligence Engineer',
-    place: 'QMIND',
-    when: 'Oct 2023 – Mar 2024',
-    detail:
-      'Collaborated with a Fortune 500 company to build a prototype secure AI marketing email tool',
-  },
-  { title: 'Orientation Leader', place: 'Queen’s University', when: 'Aug 2024' },
+  { place: 'Rewriting the Code', role: 'Member', when: '2024 – now' },
+  { place: 'Queen’s Startup Consulting', role: 'Technical Consultant', when: '2024 – 2025' },
+  { place: 'QMIND', role: 'AI Engineer', when: '2023 – 2024' },
+  { place: 'Queen’s University', role: 'Orientation Leader', when: '2024' },
 ]
 
 export const FUN_FACTS = [
-  'I am an avid birdwatcher',
-  'I lived in Seoul, South Korea for 5 months',
-  'I love gaming, and one of my favourites is Outer Wilds',
-  'I played competitive volleyball for 8 years',
+  'Avid birdwatcher',
+  'Lived in Seoul for 5 months',
+  'Outer Wilds fan',
+  '8 years of competitive volleyball',
 ]
 
-export const ARTICLES = [
+export interface Article {
+  /** Also the picture's file name, e.g. media/articles/ucla.webp. */
+  id: string
+  title: string
+  source: string
+  href: string
+}
+
+/** Newest first. */
+export const ARTICLES: Article[] = [
   {
+    id: 'queens-journal',
+    title: 'Queen’s wins first place in global fintech hackathon',
+    source: 'The Queen’s Journal',
+    href: 'https://www.queensjournal.ca/queens-wins-first-place-in-global-fintech-hackathon/',
+  },
+  {
+    id: 'hack-snu',
+    title: 'Computing student earns top honours at hackathon',
+    source: 'Queen’s University',
+    href: 'https://www.queensu.ca/artsci/news/computing-student-earns-top-honours-at-hackathon',
+  },
+  {
+    id: 'chengdu-2024',
     title: 'Finding success far from home',
-    source: 'Queen’s Faculty of Arts and Science',
+    source: 'Queen’s University',
     href: 'https://www.queensu.ca/artsci/news/finding-success-far-from-home',
   },
   {
-    title: 'ICS students win 2024 GenAI Hackathon',
-    source: 'UC Irvine ICS',
-    href: 'https://ics.uci.edu/2024/07/31/ics-students-win-2024-genai-hackathon/',
-  },
-  {
+    id: 'mckinsey',
     title: 'McKinsey Canada Student Leadership Award winners',
-    source: 'McKinsey & Company Canada',
+    source: 'McKinsey Canada',
     href: 'https://www.linkedin.com/feed/update/urn:li:activity:7271848577771966464/',
   },
   {
-    title: 'Computing student earns top honours at hackathon',
-    source: 'Queen’s Faculty of Arts and Science',
-    href: 'https://www.queensu.ca/artsci/news/computing-student-earns-top-honours-at-hackathon',
+    id: 'ucla',
+    title: 'ICS students win 2024 GenAI Hackathon',
+    source: 'UC Irvine',
+    href: 'https://ics.uci.edu/2024/07/31/ics-students-win-2024-genai-hackathon/',
   },
 ]
 

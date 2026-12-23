@@ -432,45 +432,154 @@ html:has(.portfolio-dialog[open]) {
   object-fit: contain;
 }
 
-.portfolio-experience .portfolio-column {
-  margin-top: 50px;
-  text-align: center;
-}
+/* More about me ------------------------------------------------------------ */
 
 .portfolio-more {
-  display: grid;
-  gap: 40px;
-  padding-top: 50px;
-  text-align: left;
+  padding-top: 110px;
 }
 
-.portfolio-more :is(p, li, span) {
-  text-wrap: pretty;
+.portfolio-more-grid,
+.portfolio-more-stack {
+  display: grid;
+  gap: 36px;
+  align-content: start;
 }
 
 .portfolio-more h3 {
   margin-bottom: 18px;
 }
 
-.portfolio-more ul + h3 {
-  margin-top: 44px;
+.portfolio-more-articles h3 {
+  margin-bottom: 26px;
 }
 
-.portfolio-more ul {
+.portfolio-more-intro {
+  position: relative;
+}
+
+.portfolio-more-intro ul {
+  padding-top: 22px;
+  line-height: 1.5;
+}
+
+.portfolio-more-intro img {
+  position: absolute;
+  top: 0;
+  right: -40px;
+  width: 150px;
+  scale: -1 1;
+  rotate: -6deg;
+}
+
+.portfolio-quiet {
+  color: #5d443e;
+}
+
+.portfolio-entries {
+  display: grid;
+  gap: 13px;
+  line-height: 1.45;
+}
+
+.portfolio-entries li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.portfolio-entries img {
+  flex: none;
+  width: 38px;
+  height: 46px;
+  margin-top: 3px;
+  object-fit: contain;
+}
+
+.portfolio-entries li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.portfolio-entry-line {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.portfolio-entry-line .portfolio-red {
+  flex: none;
+}
+
+.portfolio-clippings {
   display: grid;
   gap: 18px;
 }
 
-.portfolio-more li :is(span, strong, a) {
-  display: block;
+.portfolio-clippings a {
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr / 120px minmax(0, 1fr);
+  column-gap: 18px;
+  color: inherit;
+  line-height: 1.38;
+  text-decoration: none;
 }
 
-.portfolio-school-logo {
-  float: left;
-  width: 44px;
-  height: 52px;
-  margin: 4px 16px 24px 0;
+.portfolio-clippings a > :is(strong, .portfolio-quiet) {
+  text-wrap: balance;
+}
+
+.portfolio-clippings a:is(:hover, :focus-visible) strong {
+  color: var(--red);
+  text-decoration: underline;
+}
+
+.portfolio-clipping-picture {
+  --tilt: -1.6deg;
+
+  grid-row: 1 / 3;
+  align-self: start;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  background: #d6d0ca;
+  rotate: var(--tilt);
+  transition: rotate 0.5s var(--spring);
+}
+
+.portfolio-clippings li:nth-child(even) .portfolio-clipping-picture {
+  --tilt: 1.4deg;
+}
+
+.portfolio-clippings a:is(:hover, :focus-visible) .portfolio-clipping-picture {
+  rotate: 0deg;
+}
+
+.portfolio-clipping-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portfolio-clipping-picture[data-empty='true'] img {
+  scale: 0.62;
+  rotate: 14deg;
   object-fit: contain;
+}
+
+.portfolio-clipping-pin {
+  position: absolute;
+  top: -13px;
+  left: -12px;
+  width: 34px;
+  rotate: -20deg;
+}
+
+.portfolio-clippings li:nth-child(3) .portfolio-clipping-pin {
+  top: -16px;
+  left: -5px;
+  width: 19px;
 }
 
 /* Skills ------------------------------------------------------------------ */
@@ -921,6 +1030,44 @@ html:has(.portfolio-dialog[open]) {
   }
 }
 
+/* 600px and up: clippings hang in rows, picture on top --------------------- */
+
+@media (min-width: 600px) {
+  .portfolio-clippings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 22px;
+    font-size: 0.94rem;
+  }
+
+  .portfolio-clippings a {
+    grid-template: none;
+  }
+
+  .portfolio-clipping-picture {
+    grid-row: auto;
+    margin-bottom: 12px;
+  }
+
+  .portfolio-clipping-pin {
+    top: -17px;
+    left: -14px;
+    width: 41px;
+  }
+
+  /* The pins alternate corners without touching a neighbour's. */
+  .portfolio-clippings li:is(:nth-child(2), :nth-child(4), :nth-child(5)) .portfolio-clipping-pin {
+    right: -13px;
+    left: auto;
+    rotate: 24deg;
+  }
+
+  .portfolio-clippings li:nth-child(3) .portfolio-clipping-pin {
+    top: -26px;
+    left: -6px;
+    width: 24px;
+  }
+}
+
 /* 900px and up: three loose columns of falling cards ----------------------- */
 
 @media (min-width: 900px) {
@@ -984,11 +1131,34 @@ html:has(.portfolio-dialog[open]) {
     justify-self: end;
   }
 
-
-  .portfolio-more {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 60px;
+  .portfolio-more-grid {
+    grid-template-columns: 225px repeat(2, minmax(0, 1fr));
+    column-gap: 36px;
+    font-size: 1rem;
   }
+
+  .portfolio-more-intro h2 {
+    font-size: 3rem;
+  }
+
+  .portfolio-more-intro {
+    grid-row: 1 / 3;
+    min-height: 520px;
+  }
+
+  .portfolio-more-intro img {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: -90px;
+    width: 340px;
+    max-width: none;
+  }
+
+  .portfolio-more-articles {
+    grid-column: 2 / 4;
+  }
+
 
   .portfolio-pile {
     margin-top: -120px;
@@ -1082,9 +1252,33 @@ html:has(.portfolio-dialog[open]) {
   .portfolio-hanger:has(.portfolio-logo--leaf)::before {
     height: calc(var(--drop) - var(--tie) + 36px);
   }
+}
 
-  .portfolio-experience .portfolio-column {
-    margin-top: 80px;
+/* 1280px and up: room for the big maple cutting ---------------------------- */
+
+@media (min-width: 1280px) {
+  .portfolio-more-grid {
+    grid-template-columns: 400px repeat(2, minmax(0, 1fr));
+    column-gap: 64px;
+  }
+
+  .portfolio-more-intro h2 {
+    font-size: 3.4rem;
+  }
+
+  .portfolio-more-intro {
+    min-height: 600px;
+  }
+
+  .portfolio-more-intro img {
+    bottom: -34px;
+    left: -118px;
+    width: 500px;
+  }
+
+  .portfolio-clippings {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 22px;
   }
 }
 

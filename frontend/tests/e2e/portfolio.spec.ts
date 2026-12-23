@@ -441,3 +441,63 @@ test('a link straight to a section opens at that section', async ({ page }) => {
   await page.goto('/#skills')
   await expect(page.getByRole('heading', { name: 'Skills' })).toBeInViewport()
 })
+
+test('the cardinal hops and sings when a mouse comes near', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/#contact')
+  const bird = page.locator('.portfolio-pile-bird')
+  await expect(bird).toHaveAttribute('data-hopping', 'false')
+  const box = (await bird.boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.4, { steps: 3 })
+  await expect(bird).toHaveAttribute('data-hopping', 'true')
+  await expect(bird.locator('.portfolio-cardinal')).toHaveCSS('animation-name', 'portfolio-hop')
+  await expect(bird.locator('.portfolio-song')).toHaveCSS('animation-name', 'portfolio-sing')
+  // It settles by itself once the hop is done.
+  await expect(bird).toHaveAttribute('data-hopping', 'false', { timeout: 3000 })
+})
+
+test.describe('the cardinal on a touch screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('hops when tapped, and the contact icons are big enough to tap', async ({ page }) => {
+    await page.goto('/#contact')
+    const bird = page.locator('.portfolio-pile-bird')
+    const box = (await bird.boundingBox())!
+    await page.touchscreen.tap(box.x + box.width * 0.6, box.y + box.height * 0.4)
+    await expect(bird).toHaveAttribute('data-hopping', 'true')
+
+    for (const icon of await page.locator('.portfolio-icon-link').all()) {
+      const b = (await icon.boundingBox())!
+      expect(b.width).toBeGreaterThanOrEqual(64)
+      expect(b.height).toBeGreaterThanOrEqual(64)
+    }
+  })
+})
+
+test.describe('the cardinal with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 1280, height: 800 } })
+
+  test('stays still', async ({ page }) => {
+    await page.goto('/#contact')
+    const bird = page.locator('.portfolio-pile-bird')
+    const box = (await bird.boundingBox())!
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.4, { steps: 3 })
+    await expect(bird.locator('.portfolio-cardinal')).toHaveCSS('animation-name', 'none')
+  })
+})
+
+test('the cardinal at the top hops and sings too', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  const bird = page.locator('.portfolio-hopper--hero')
+  await expect(bird.getByRole('img', { name: 'A male northern cardinal' })).toBeVisible()
+  // Let the collage finish unfolding before reaching for the bird.
+  await page.waitForTimeout(2500)
+  const box = (await bird.boundingBox())!
+  // Its head, above the name that overlaps its lower half.
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.2, { steps: 3 })
+  await expect(bird).toHaveAttribute('data-hopping', 'true')
+  await expect(bird.locator('.portfolio-cardinal')).toHaveCSS('animation-name', 'portfolio-hop')
+  await expect(bird.locator('.portfolio-song')).toHaveCSS('animation-name', 'portfolio-sing')
+  await expect(bird).toHaveAttribute('data-hopping', 'false', { timeout: 3000 })
+})

@@ -3,6 +3,7 @@ import { ART, type ArtName } from './art'
 import { LEAF_PILE } from './collage'
 import { GitHubIcon, LinkedInIcon } from './ContactIcons'
 import EmailButton from './EmailButton'
+import { useHop } from './useHop'
 
 /** Leaves drawn in front of the cardinal's feet, in % of the bird's box. */
 const TUFT: { art: ArtName; left: number; bottom: number; width: number; rotate: number }[] = [
@@ -12,6 +13,8 @@ const TUFT: { art: ArtName; left: number; bottom: number; width: number; rotate:
 ]
 
 export default function Contact() {
+  const hop = useHop()
+
   return (
     <footer id="contact" className="portfolio-contact" aria-labelledby="contact-title">
       <div className="portfolio-column">
@@ -47,8 +50,18 @@ export default function Contact() {
         </ul>
       </div>
       <div className="portfolio-pile">
-        <div className="portfolio-pile-bird">
-          <img src={ART.cardinal} alt="" loading="lazy" />
+        {/* Hover with a mouse, or tap on a touch screen, and the cardinal hops
+            and sings. Decorative only, so it is hidden from screen readers. */}
+        <div className="portfolio-pile-bird portfolio-hopper" aria-hidden="true" {...hop}>
+          <img
+            className="portfolio-cardinal"
+            src={ART.cardinal}
+            alt=""
+            loading="lazy"
+          />
+          <span className="portfolio-song">
+            ♪
+          </span>
           {TUFT.map((leaf, i) => (
             <img
               key={i}

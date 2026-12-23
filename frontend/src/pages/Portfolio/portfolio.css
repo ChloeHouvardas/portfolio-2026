@@ -457,6 +457,12 @@ html:has(.portfolio-dialog[open]) {
   position: relative;
 }
 
+/* On narrow phones the cutting reaches the heading: the words stay on top. */
+.portfolio-more-intro h2 {
+  position: relative;
+  z-index: 1;
+}
+
 .portfolio-more-intro ul {
   padding-top: 22px;
   line-height: 1.5;
@@ -465,10 +471,24 @@ html:has(.portfolio-dialog[open]) {
 .portfolio-more-intro img {
   position: absolute;
   top: 0;
-  right: -40px;
-  width: 150px;
+  /* Hangs past the column, but never past the edge of the screen. */
+  right: max(-40px, 4px - var(--gutter));
+  width: min(150px, 36vw);
   scale: -1 1;
   rotate: -6deg;
+  /* Default centre origin: the mirror flip (scale -1 1) depends on it. */
+  animation: portfolio-sway 7s ease-in-out infinite alternate;
+}
+
+/* The cutting moves gently, like a branch in a light wind. */
+@keyframes portfolio-sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+
+  to {
+    transform: rotate(2.5deg);
+  }
 }
 
 .portfolio-quiet {
@@ -519,7 +539,7 @@ html:has(.portfolio-dialog[open]) {
 .portfolio-clippings a {
   position: relative;
   display: grid;
-  grid-template: auto 1fr / 120px minmax(0, 1fr);
+  grid-template: auto 1fr / clamp(96px, 30vw, 120px) minmax(0, 1fr);
   column-gap: 18px;
   color: inherit;
   line-height: 1.38;
@@ -574,6 +594,82 @@ html:has(.portfolio-dialog[open]) {
   left: -12px;
   width: 34px;
   rotate: -20deg;
+  transform-origin: 50% 80%;
+  animation: portfolio-flutter 3.2s ease-in-out infinite alternate;
+}
+
+/* Clippings drift a little, each on its own beat, like the project cards. */
+.portfolio-clippings li {
+  animation: portfolio-bob 5.5s ease-in-out infinite alternate;
+  --bx: 0px;
+  --by: -5px;
+  --tilt: 0deg;
+}
+
+.portfolio-clippings li:nth-child(2) {
+  animation-duration: 6.5s;
+  animation-delay: -2s;
+}
+
+.portfolio-clippings li:nth-child(3) {
+  animation-duration: 5s;
+  animation-delay: -3.5s;
+}
+
+.portfolio-clippings li:nth-child(4) {
+  animation-duration: 7s;
+  animation-delay: -1s;
+}
+
+.portfolio-clippings li:nth-child(5) {
+  animation-duration: 6s;
+  animation-delay: -4.5s;
+}
+
+.portfolio-clippings li:nth-child(even) .portfolio-clipping-pin {
+  animation-duration: 3.8s;
+  animation-delay: -1.4s;
+}
+
+@keyframes portfolio-flutter {
+  from {
+    transform: rotate(-7deg);
+  }
+
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+.portfolio-clipping-picture {
+  transition:
+    rotate 0.5s var(--spring),
+    scale 0.4s var(--spring);
+}
+
+/* Mouse: the clipping stops, straightens and lifts toward you. */
+@media (hover: hover) {
+  .portfolio-clippings li:hover {
+    animation-play-state: paused;
+  }
+
+  .portfolio-clippings a:hover .portfolio-clipping-picture {
+    scale: 1.04;
+  }
+}
+
+/* Touch: no hover, so it presses in under your finger instead. */
+@media (hover: none) {
+  .portfolio-clippings a:active .portfolio-clipping-picture {
+    rotate: 0deg;
+    scale: 0.96;
+    transition-duration: 0.15s;
+  }
+}
+
+/* Keyboard users get a still clipping to read. */
+.portfolio-clippings li:focus-within {
+  animation-play-state: paused;
 }
 
 .portfolio-clippings li:nth-child(3) .portfolio-clipping-pin {
@@ -1030,6 +1126,20 @@ html:has(.portfolio-dialog[open]) {
   }
 }
 
+/* 600–899px: school and jobs beside clubs, rather than one long column ----- */
+
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .portfolio-more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+
+  .portfolio-more-intro,
+  .portfolio-more-articles {
+    grid-column: 1 / -1;
+  }
+}
+
 /* 600px and up: clippings hang in rows, picture on top --------------------- */
 
 @media (min-width: 600px) {
@@ -1150,8 +1260,9 @@ html:has(.portfolio-dialog[open]) {
     top: auto;
     right: auto;
     bottom: 0;
-    left: -90px;
-    width: 340px;
+    /* Into the margin, but never past the edge of the screen. */
+    left: max(-90px, 4px - var(--gutter) - max(0px, (100vw - 1440px) / 2));
+    width: 300px;
     max-width: none;
   }
 
@@ -1272,7 +1383,7 @@ html:has(.portfolio-dialog[open]) {
 
   .portfolio-more-intro img {
     bottom: -34px;
-    left: -118px;
+    left: max(-118px, 4px - var(--gutter) - max(0px, (100vw - 1440px) / 2));
     width: 500px;
   }
 

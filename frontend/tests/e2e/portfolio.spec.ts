@@ -589,3 +589,44 @@ test.describe('the collage with reduced motion', () => {
     await expect(stage).toHaveAttribute('data-folded', 'false')
   })
 })
+
+test('More about me sits between experience and skills, always open, and moves', async ({ page }) => {
+  await page.goto('/')
+  // The page loads lazily: wait for it before reading the order.
+  await expect(page.locator('#more')).toBeAttached()
+  const order = await page.evaluate(() =>
+    [...document.querySelectorAll('main > section')].map((s) => s.id),
+  )
+  expect(order.indexOf('more')).toBe(order.indexOf('experience') + 1)
+  expect(order.indexOf('skills')).toBe(order.indexOf('more') + 1)
+  await expect(page.getByRole('button', { name: /School, clubs/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'More about me' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Education' })).toBeVisible()
+
+  await expect(page.locator('.portfolio-more-intro img')).toHaveCSS('animation-name', 'portfolio-sway')
+  await expect(page.locator('.portfolio-clippings li').first()).toHaveCSS('animation-name', 'portfolio-bob')
+  await expect(page.locator('.portfolio-clipping-pin').first()).toHaveCSS('animation-name', 'portfolio-flutter')
+})
+
+test.describe('More about me with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
+  test('holds still', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.portfolio-more-intro img')).toHaveCSS('animation-name', 'none')
+    await expect(page.locator('.portfolio-clippings li').first()).toHaveCSS('animation-name', 'none')
+  })
+})
+
+test.describe('More about me on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('clippings are easy to tap and press in', async ({ page }) => {
+    await page.goto('/#more')
+    const first = page.locator('.portfolio-clippings a').first()
+    const box = (await first.boundingBox())!
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    // No hover lift on a touch screen.
+    await expect(first.locator('.portfolio-clipping-picture')).toHaveCSS('scale', 'none')
+  })
+})

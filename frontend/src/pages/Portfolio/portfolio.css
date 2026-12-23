@@ -1,1133 +1,831 @@
+/* Phones first; wider layouts build up from 600px, 900px and 1100px. */
+
 .portfolio-page {
-  /* Apple light system floating over a photographic sky.
-     Type: SF Pro scale (17px body, weights 400/600 only).
-     Color: achromatic restraint — ink + one Action Blue accent. */
-  --sky-top: #a8b6c4;
-  --sky-bottom: #e8edf2;
-  --ink: #1d1d1f;
-  --ink-secondary: #6e6e73; /* on white/frost surfaces only */
-  --ink-muted: #86868b; /* decorative glyphs, fine print */
-  --ink-hero-soft: rgba(29, 29, 31, 0.62); /* secondary text over open sky */
-  --hairline-frost: rgba(255, 255, 255, 0.7);
-  --hairline: rgba(210, 210, 215, 0.9);
-  --surface-card: rgba(255, 255, 255, 0.62);
-  --surface-tile: rgba(245, 245, 247, 0.55);
-  --bar: rgba(255, 255, 255, 0.48);
-  --material: saturate(180%) blur(24px);
-  /* Liquid Glass anatomy: full rim light + brighter top edge, and a
-     directional sheen layered over the tint. Soft variants keep interior
-     surfaces quieter than floating chrome. */
-  --rim: inset 0 0 0 1px rgba(255, 255, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  --rim-soft: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  --sheen: linear-gradient(
-    115deg,
-    rgba(255, 255, 255, 0.42) 0%,
-    rgba(255, 255, 255, 0) 38%,
-    rgba(255, 255, 255, 0.1) 78%
-  );
-  --sheen-soft: linear-gradient(
-    115deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0) 38%,
-    rgba(255, 255, 255, 0.05) 78%
-  );
-  --lift: 0 4px 24px rgba(0, 0, 0, 0.08);
-  --blue: #0066cc;
-  --focus: #0071e3;
+  --paper: #e4e4e4;
+  --card: #efedea;
+  --ink: #2c1512;
+  --red: #7d1410;
+  --cream: #fffbf2;
+  --bark: #5a4a40;
+  --spring: cubic-bezier(0.3, 1.5, 0.6, 1);
+  --gutter: 22px;
 
-  position: fixed;
-  inset: 0;
-  background: linear-gradient(var(--sky-top) 0%, var(--sky-bottom) 78%);
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  color-scheme: light;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--paper);
   color: var(--ink);
-  -webkit-font-smoothing: antialiased;
-}
-
-.portfolio-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  /* Lift the cloud scene into a near-white photographic canvas. */
-  filter: saturate(0.45) brightness(1.14) contrast(0.94);
-}
-
-main.portfolio-content {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  /* Top padding clears the floating Back pill so cards never slide under it. */
-  padding: calc(3.9rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px))
-    calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px));
-  pointer-events: none; /* the sky stays draggable between the islands of UI */
-}
-
-.portfolio-hero,
-.portfolio-card {
-  pointer-events: auto;
-}
-
-/* Hero — Apple two-tone display headline over the sky */
-
-.portfolio-hero {
-  text-align: center;
-  animation: portfolio-fade-in 0.6s ease-out both;
-}
-
-.portfolio-hero h1 {
-  margin: 0;
-  font-size: clamp(2.5rem, 6vw, 3.5rem);
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  line-height: 1.07;
-  color: var(--ink);
-}
-
-.portfolio-subtitle {
-  margin: 0;
-  font-size: clamp(2.5rem, 6vw, 3.5rem);
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  line-height: 1.14;
-  color: var(--ink-hero-soft);
-}
-
-.portfolio-tagline {
-  margin: 1.1rem 0 2.2rem;
+  font-family: 'Libre Caslon Text', Georgia, serif;
   font-size: 1.0625rem;
-  font-weight: 400;
-  line-height: 1.47;
-  letter-spacing: -0.022em;
-  color: var(--ink-hero-soft);
+  line-height: 1.65;
 }
 
-/* Segmented nav — Apple sticky-bar material, no chrome shadows */
-
-.portfolio-nav {
-  display: inline-flex;
-  flex-wrap: nowrap; /* one row on every phone; pills shrink before wrapping */
-  justify-content: center;
-  max-width: 100%;
-  gap: 0.25rem;
-  padding: 0.3rem;
-  border: 1px solid var(--hairline-frost);
-  border-radius: 9999px;
-  background: var(--bar);
-  background-image: var(--sheen);
-  box-shadow: var(--rim), var(--lift);
-  backdrop-filter: var(--material);
-  -webkit-backdrop-filter: var(--material);
+html:has(.portfolio-page) {
+  background: #e4e4e4;
+  scroll-behavior: smooth;
 }
 
-.portfolio-pill {
-  display: inline-flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 0.7rem;
-  border: 1px solid transparent;
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--ink);
+html:has(.portfolio-dialog[open]) {
+  overflow: hidden;
+}
+
+.portfolio-page main {
+  padding: 0;
+}
+
+.portfolio-page :is(h1, h2, h3, p, ul) {
+  margin: 0;
+}
+
+.portfolio-page ul {
+  padding: 0;
+  list-style: none;
+}
+
+.portfolio-page :is(p, h2, h3) {
+  text-wrap: balance;
+}
+
+.portfolio-page h2 {
+  font-size: clamp(2.6rem, 5.5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.portfolio-page h3 {
+  font-size: 1.7rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.portfolio-page a {
+  color: var(--red);
+  text-underline-offset: 0.2em;
+}
+
+.portfolio-page :focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+
+.portfolio-page button {
   font: inherit;
-  font-size: 0.9375rem;
-  white-space: nowrap;
-  font-weight: 400;
-  letter-spacing: -0.022em;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.portfolio-pill:hover {
-  background: rgba(255, 255, 255, 0.65);
-}
-
-.portfolio-pill:active {
-  background: rgba(255, 255, 255, 0.8);
-}
-
-.portfolio-pill:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-/* Utility card — white, hairline, 18px radius */
-
-.portfolio-card {
-  width: min(560px, 100%);
-  max-height: calc(100dvh - 5rem);
-  overflow-y: auto;
-  padding: 1.5rem;
-  border: 1px solid var(--hairline);
-  border-radius: 18px;
-  background: var(--surface-card);
-  background-image: var(--sheen);
-  color: var(--ink);
-  box-shadow: var(--rim), var(--lift);
-  backdrop-filter: var(--material);
-  -webkit-backdrop-filter: var(--material);
-  animation: portfolio-card-in 0.35s ease-out both;
-}
-
-.portfolio-card:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.portfolio-card--wide {
-  width: min(880px, 100%);
-}
-
-.portfolio-card h2 {
-  margin: 0 0 1.1rem;
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.14;
-  letter-spacing: -0.01em;
-}
-
-.portfolio-card-body p {
-  margin: 0 0 0.9rem;
-  font-size: 1.0625rem;
-  line-height: 1.47;
-  letter-spacing: -0.022em;
-  color: var(--ink);
-}
-
-.portfolio-lede {
-  font-size: 1.0625rem;
-}
-
-/* Bento board — #f5f5f7 tiles, fine-print labels */
-
-.portfolio-bento {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.75rem;
-}
-
-@media (min-width: 640px) {
-  .portfolio-pill {
-    flex: 0 0 auto;
-    padding: 0 1.375rem;
-    font-size: 1.0625rem;
-  }
-  .portfolio-bento {
-    grid-template-columns: 1fr 1fr;
-  }
-  .portfolio-widget--wide {
-    grid-column: span 2;
-  }
-  /* Spans Education + Extracurricular so the two columns end together. */
-  .portfolio-widget--tall {
-    grid-row: span 2;
-  }
-}
-
-.portfolio-widget {
-  padding: 1.25rem 1.5rem;
-  border: 1px solid var(--hairline);
-  /* Concentric radii: card 18 → interior tiles/rows 12 → media 8. */
-  border-radius: 12px;
-  background: var(--surface-tile);
-  background-image: var(--sheen-soft);
-  box-shadow: var(--rim-soft);
-}
-
-.portfolio-widget-label {
-  margin: 0 0 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-}
-
-.portfolio-widget p {
-  margin: 0 0 0.45rem;
-}
-
-.portfolio-widget-headline {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.022em;
-}
-
-.portfolio-widget-sub {
-  font-size: 0.875rem;
-  line-height: 1.43;
-  letter-spacing: -0.016em;
-  color: var(--ink-secondary);
-}
-
-.portfolio-widget-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.43;
-  color: var(--ink);
-}
-
-/* Education — one row per school, logo beside the details */
-
-.portfolio-schools {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.portfolio-schools li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.portfolio-schools p {
-  margin: 0;
-}
-
-.portfolio-school-logo {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
-
-/* Bulleted widget lists — dot pinned to the first line so wrapped items
-   stay aligned */
-
-.portfolio-bullets li {
-  position: relative;
-  padding: 0.35rem 0 0 1rem;
-}
-
-.portfolio-bullets li::before {
-  content: '';
-  position: absolute;
-  left: 0.2rem;
-  top: calc(0.35rem + 0.715em - 2.5px);
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--ink-secondary);
-}
-
-/* Press links — styled like the project links */
-
-.portfolio-articles a {
-  color: var(--blue);
-  text-decoration: none;
-}
-
-.portfolio-articles a:hover {
-  text-decoration: underline;
-}
-
-.portfolio-articles a:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.portfolio-articles .portfolio-widget-sub {
-  display: block;
-  font-size: 0.8125rem;
-}
-
-/* Mini timeline — hairline rail, Action Blue dots (the one accent) */
-
-.portfolio-timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-.portfolio-timeline li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  padding-left: 1rem;
-}
-
-.portfolio-timeline li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.42em;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--blue);
-}
-
-.portfolio-timeline li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 3px;
-  top: 1.15em;
-  bottom: -1.1rem;
-  width: 1px;
-  background: var(--hairline);
-}
-
-.portfolio-timeline strong {
-  font-size: 0.94rem;
-  font-weight: 600;
-  letter-spacing: -0.016em;
-}
-
-.portfolio-timeline-company {
-  font-size: 0.85rem;
-  font-weight: 400;
-}
-
-.portfolio-timeline-when {
-  font-size: 0.78rem;
-  color: var(--ink-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.portfolio-timeline-desc {
-  margin-top: 0.2rem;
-  font-size: 0.85rem;
-  color: var(--ink-secondary);
-}
-
-/* Back to sky — floating sticky-bar pill, pinned like the scene pages'
-   Home pill so it never hides behind the card's scroll. */
-
-.portfolio-back {
-  position: absolute;
-  top: calc(0.75rem + env(safe-area-inset-top, 0px));
-  left: calc(0.75rem + env(safe-area-inset-left, 0px));
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 1.375rem;
-  border: 1px solid var(--hairline-frost);
-  border-radius: 9999px;
-  background: var(--bar);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.0625rem;
-  font-weight: 400;
-  letter-spacing: -0.022em;
-  cursor: pointer;
-  pointer-events: auto;
-  background-image: var(--sheen);
-  box-shadow: var(--rim), var(--lift);
-  backdrop-filter: var(--material);
-  -webkit-backdrop-filter: var(--material);
-  transition: background-color 0.2s ease;
-  animation: portfolio-fade-in 0.35s ease-out both;
-}
-
-.portfolio-back:hover {
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.portfolio-back:active {
-  background: #ffffff;
-}
-
-.portfolio-back:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-
-/* Projects — hairline tiles with collapsible details */
-
-.portfolio-projects {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.portfolio-project {
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.42);
-  background-image: var(--sheen-soft);
-  box-shadow: var(--rim-soft);
-  transition: background-color 0.2s ease;
-}
-
-.portfolio-project:hover {
-  background: rgba(255, 255, 255, 0.58);
-}
-
-.portfolio-project--open {
-  background: rgba(255, 255, 255, 0.66);
-}
-
-.portfolio-project-toggle {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0.7rem;
-  width: 100%;
-  min-height: 44px;
-  padding: 0.85rem 1.1rem;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
   color: inherit;
-  font: inherit;
-  text-align: left;
   cursor: pointer;
 }
 
-.portfolio-project-toggle:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-  border-radius: 12px;
+.portfolio-column {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
 }
 
-.portfolio-project-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.022em;
+.portfolio-red {
+  color: var(--red);
+  font-style: italic;
 }
 
-/* Winner ribbon — a warm gold seal on the same hairline-pill vocabulary as
-   the skills chips, so it reads as a badge without shouting. */
-.portfolio-project-winner {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-  padding: 0.12rem 0.55rem 0.12rem 0.42rem;
-  border: 1px solid rgba(201, 151, 0, 0.42);
-  border-radius: 9999px;
-  background: rgba(255, 214, 102, 0.34);
-  background-image: var(--sheen-soft);
-  box-shadow: var(--rim-soft);
-  color: #7a5200;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.4;
-  text-transform: uppercase;
-  white-space: nowrap;
+.portfolio-text-button,
+.portfolio-link-button {
+  border: 0;
+  background: none;
+  color: var(--red);
 }
 
-.portfolio-project-winner svg {
-  width: 0.85rem;
-  height: 0.85rem;
-  color: #c68a00;
-}
-
-/* Winning cards carry a faint gold thread along the left edge. */
-.portfolio-project--winner {
-  box-shadow: var(--rim-soft), inset 3px 0 0 rgba(255, 196, 61, 0.55);
-}
-
-.portfolio-project-blurb {
-  display: block;
-  font-size: 0.875rem;
-  line-height: 1.43;
-  letter-spacing: -0.016em;
-  color: var(--ink-secondary);
-}
-
-.portfolio-project-chevron {
-  font-size: 1.3rem;
-  line-height: 1;
-  color: var(--ink-muted);
-}
-
-/* Collapsible details — grid-rows 0fr→1fr keeps the unfold buttery. */
-
-.portfolio-project-details {
-  display: grid;
-  grid-template-rows: 0fr;
-}
-
-.portfolio-project--open .portfolio-project-details {
-  grid-template-rows: 1fr;
-}
-
-.portfolio-project-details-inner {
-  overflow: hidden;
-  visibility: hidden;
-}
-
-.portfolio-project--open .portfolio-project-details-inner {
-  visibility: visible;
-}
-
-.portfolio-project-details-content {
-  padding: 0 1.1rem 1rem;
-}
-
-/* Media strip — horizontally snapping gallery for images or video */
-
-.portfolio-project-gallery {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.85rem;
-  overflow-x: auto;
-  /* proximity, not mandatory: mandatory re-snaps jump the strip when the
-     live embed loads mid-expand */
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-}
-
-.portfolio-project-slide {
-  flex: 0 0 auto;
-  width: min(78%, 340px);
-  height: clamp(150px, 26vw, 210px);
-  object-fit: cover;
-  border: 1px solid var(--hairline);
-  border-radius: 8px; /* Apple interior-image radius */
-  scroll-snap-align: start;
-  background: #f5f5f7;
-}
-
-/* A lone slide fills the card width. */
-.portfolio-project-slide:only-child {
-  width: 100%;
-}
-
-/* Demo video embed: a 16:9 player sized to the strip's height. */
-.portfolio-project-slide--embed {
-  width: auto;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--hairline);
-  background: #000;
-}
-
-.portfolio-project-details-content p {
-  margin: 0 0 0.7rem;
-  font-size: 0.875rem;
-  line-height: 1.43;
-  letter-spacing: -0.016em;
-  color: var(--ink);
-}
-
-.portfolio-project-tech {
-  font-size: 0.75rem !important;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--ink-muted) !important;
-}
-
-/* Event line — hackathon name, then one gold chip per prize. */
-.portfolio-project-event {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8125rem !important;
-  color: var(--ink-secondary) !important;
-}
-
-.portfolio-project-hackathon {
-  font-weight: 600;
-  letter-spacing: -0.016em;
-  color: var(--ink);
-}
-
-.portfolio-project-award {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0.55rem;
-  border: 1px solid rgba(201, 151, 0, 0.38);
-  border-radius: 9999px;
-  background: rgba(255, 214, 102, 0.26);
-  color: #7a5200;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: -0.006em;
-  line-height: 1.5;
-}
-
-/* Outbound links — quiet text links with a 44px tap height. */
-.portfolio-project-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin-bottom: 0 !important;
-}
-
-.portfolio-project-links a {
-  display: inline-flex;
-  align-items: center;
+.portfolio-page .portfolio-text-button {
   min-height: 44px;
-  color: var(--blue);
-  font-size: 0.875rem;
-  font-weight: 400;
-  letter-spacing: -0.016em;
-  text-decoration: none;
+  padding: 10px 2px 6px;
+  border-bottom: 1px solid;
+  border-radius: 0;
+  color: var(--red);
+  font-style: italic;
 }
 
-.portfolio-project-links a:hover {
+.portfolio-page .portfolio-link-button {
+  padding: 0;
+  color: var(--red);
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.portfolio-project-links a:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* Skills — a drifting logo ticker over three spec-sheet tiles of
-   home-screen icons. Icons are interior glass (no lens); the grid springs
-   in once when the card opens. */
-
-.portfolio-skills-intro {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.portfolio-card-body .portfolio-skills-intro p {
-  margin: 0;
-}
-
-.portfolio-marquee-toggle {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid var(--hairline);
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.42);
-  background-image: var(--sheen-soft);
-  box-shadow: var(--rim-soft);
-  color: var(--ink-secondary);
-  cursor: pointer;
-}
-
-/* 44px touch target around the 32px glyph. */
-.portfolio-marquee-toggle::after {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.portfolio-marquee-toggle svg {
-  width: 0.8rem;
-  height: 0.8rem;
-  fill: currentColor;
-}
-
-.portfolio-marquee-toggle:hover {
-  background-color: rgba(255, 255, 255, 0.58);
-}
-
-.portfolio-marquee-toggle:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.portfolio-marquee {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin: 0.9rem -1.5rem 1.1rem;
-  overflow: hidden;
-  /* Chips dissolve into the card at both edges. */
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.portfolio-marquee-track {
-  display: flex;
-  gap: 0.5rem;
-  width: max-content;
-  padding-right: 0.5rem; /* matches gap so the loop seam is invisible */
-}
-
-.portfolio-marquee-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.36rem 0.8rem 0.36rem 0.6rem;
-  border: 1px solid var(--hairline);
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.42);
-  background-image: var(--sheen-soft);
-  box-shadow: var(--rim-soft);
-  font-size: 0.8125rem;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  color: var(--ink);
-}
-
-.portfolio-marquee-chip svg {
-  width: 1rem;
-  height: 1rem;
-  flex: none;
-}
-
-.portfolio-skill-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.portfolio-skill-groups .portfolio-widget {
-  padding: 1rem 0.5rem 0.9rem;
-}
-
-.portfolio-skill-groups .portfolio-widget-label {
-  padding-left: 0.5rem;
-}
-
-.portfolio-skill-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
-  row-gap: 0.85rem;
-  column-gap: 0.25rem;
-}
-
-.portfolio-skill {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  min-width: 0;
-}
-
-/* App icon: a white glass squircle (iOS corner ≈ 22.5% of the edge). */
-.portfolio-skill-icon {
-  display: grid;
-  place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border: 1px solid var(--hairline);
-  border-radius: 0.75rem;
-  background: rgba(255, 255, 255, 0.72);
-  background-image: var(--sheen-soft);
-  box-shadow: var(--rim-soft), 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-.portfolio-skill-icon svg {
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
-.portfolio-skill-name {
-  max-width: 100%;
-  font-size: 0.6875rem;
-  line-height: 1.25;
-  letter-spacing: 0.005em;
-  text-align: center;
-  color: var(--ink-secondary);
-}
-
-@media (min-width: 640px) {
-  .portfolio-skill-groups .portfolio-widget {
-    padding: 1.1rem 1rem 1rem;
-  }
-  .portfolio-skill-grid {
-    /* Wide card fits eleven across, so each group sits on one line. */
-    grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+@media (hover: hover) {
+  .portfolio-page :is(a, .portfolio-text-button, .portfolio-link-button):hover {
+    color: #b83a0c;
   }
 }
-
-/* Contact — same interior control glass as project rows and chips;
-   the email pill stays the site's single blue CTA. */
-
-.portfolio-contacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.portfolio-contact {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 1.375rem;
-  border: 1px solid var(--hairline);
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.42);
-  background-image: var(--sheen-soft);
-  box-shadow: var(--rim-soft);
-  color: var(--ink);
-  font-size: 1.0625rem;
-  font-weight: 400;
-  letter-spacing: -0.022em;
-  text-decoration: none;
-  transition: background-color 0.2s ease;
-}
-
-button.portfolio-contact {
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.portfolio-contact:hover {
-  background: rgba(255, 255, 255, 0.58);
-}
-
-.portfolio-contact:active {
-  background: rgba(255, 255, 255, 0.66);
-}
-
-.portfolio-contact:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.portfolio-contact--primary {
-  background: var(--blue);
-  background-image: none;
-  border-color: var(--blue);
-  box-shadow: none;
-  color: #ffffff;
-}
-
-.portfolio-contact--primary:hover {
-  background: #0071e3;
-}
-
-/* Email modal — one floating glass sheet over the card (portalled to the
-   page root). Centered on wide screens, bottom-anchored on phones. */
-
-.portfolio-modal-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 1rem calc(1rem + env(safe-area-inset-right, 0px))
-    calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px));
-  background: rgba(29, 29, 31, 0.22);
-  animation: portfolio-fade-in 0.2s ease both;
-}
-
-.portfolio-modal {
-  width: 100%;
-  max-width: 26rem;
-  padding: 1.5rem;
-  border: 1px solid var(--hairline-frost);
-  border-radius: 28px;
-  background: var(--surface-card);
-  background-image: var(--sheen);
-  box-shadow: var(--rim), var(--lift);
-  backdrop-filter: var(--material);
-  -webkit-backdrop-filter: var(--material);
-  text-align: center;
-  animation: portfolio-card-in 0.28s ease both;
-}
-
-.portfolio-modal .portfolio-widget-label {
-  margin-bottom: 0.75rem;
-}
-
-.portfolio-modal-address {
-  margin: 0 0 1.25rem;
-  font-size: clamp(1.05rem, 4.6vw, 1.375rem);
-  font-weight: 600;
-  letter-spacing: -0.022em;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
-.portfolio-modal-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.portfolio-modal-actions .portfolio-contact {
-  justify-content: center;
-  min-width: 6.5rem;
-}
-
-@media (min-width: 640px) {
-  .portfolio-modal-scrim {
-    align-items: center;
-  }
-}
-
-.portfolio-page[data-lens='on'] .portfolio-modal {
-  backdrop-filter: url(#portfolio-lens-sheet);
-  -webkit-backdrop-filter: url(#portfolio-lens-sheet);
-}
-
-/* Motion — restrained: fades, folds, and the system-wide press scale */
-
-@keyframes portfolio-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes portfolio-card-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes portfolio-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes portfolio-icon-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes portfolio-card-in {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  .portfolio-pill,
-  .portfolio-back,
-  .portfolio-contact,
-  .portfolio-project-toggle {
-    transition: background-color 0.2s ease,
-      transform 0.18s cubic-bezier(0.34, 1.3, 0.64, 1);
-  }
-  .portfolio-pill:active,
-  .portfolio-back:active,
-  .portfolio-contact:active,
-  .portfolio-project-toggle:active {
-    transform: scale(0.95); /* Apple's system-wide press */
-  }
-
-  /* Logo ticker: each track holds two copies, so -50% loops seamlessly. */
-  .portfolio-marquee-track {
-    animation: portfolio-marquee 48s linear infinite;
-  }
-  .portfolio-marquee-track--reverse {
-    animation-direction: reverse;
-    animation-duration: 56s;
-  }
-  .portfolio-marquee[data-paused='true'] .portfolio-marquee-track {
-    animation-play-state: paused;
-  }
-
-  /* Home-screen spring: icons pop in one after another. */
-  .portfolio-skill {
-    animation: portfolio-icon-in 0.55s cubic-bezier(0.34, 1.45, 0.64, 1) both;
-    animation-delay: calc(0.12s + var(--i, 0) * 28ms);
-  }
-  .portfolio-skill-icon {
-    transition: transform 0.18s cubic-bezier(0.34, 1.3, 0.64, 1);
-  }
-  .portfolio-skill:active .portfolio-skill-icon {
-    transform: scale(0.92);
-  }
-
-  .portfolio-project-details {
-    transition: grid-template-rows 0.3s ease;
-  }
-  .portfolio-project-details-inner {
-    transition: visibility 0s 0.3s; /* stay visible while folding shut */
-  }
-  .portfolio-project--open .portfolio-project-details-inner {
-    transition: visibility 0s;
-  }
-  .portfolio-project-chevron {
-    transition: transform 0.25s ease;
-  }
-  .portfolio-project--open .portfolio-project-chevron {
-    transform: rotate(90deg);
-  }
-}
-
-/* Without motion, the chevron still signals state. */
-@media (prefers-reduced-motion: reduce) {
-  .portfolio-marquee-toggle {
-    display: none; /* the ticker is already still */
-  }
-  .portfolio-project--open .portfolio-project-chevron {
-    transform: rotate(90deg);
-  }
-}
-
-/* True liquid-glass refraction (Chromium only — gated in PortfolioPage):
-   the SVG lens filter displaces, blurs and saturates the backdrop itself. */
-.portfolio-page[data-lens='on'] .portfolio-nav,
-.portfolio-page[data-lens='on'] .portfolio-back {
-  backdrop-filter: url(#portfolio-lens);
-  -webkit-backdrop-filter: url(#portfolio-lens);
-}
-
-/* Large sheets refract subtly at the edges only; the map's neutral center
-   leaves body text on plain frost. */
-.portfolio-page[data-lens='on'] .portfolio-card {
-  backdrop-filter: url(#portfolio-lens-sheet);
-  -webkit-backdrop-filter: url(#portfolio-lens-sheet);
-}
-
-/* Older browsers without backdrop-filter get near-solid surfaces. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .portfolio-nav,
-  .portfolio-back {
-    background: rgba(255, 255, 255, 0.94);
-  }
-  .portfolio-card {
-    background: #ffffff;
-  }
-}
-
-/* Utilities */
 
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Opening collage --------------------------------------------------------- */
+
+.portfolio-hero {
+  padding-bottom: 80px;
+  text-align: center;
+}
+
+.portfolio-nav {
+  display: flex;
+  justify-content: center;
+  gap: clamp(14px, 4vw, 40px);
+  padding: 14px 12px 0;
+}
+
+.portfolio-page .portfolio-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.portfolio-stage {
+  max-width: 1320px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.portfolio-collage {
+  /* One stage unit: the artwork is laid out on a 1230-wide stage. */
+  --u: calc(100cqw / 1230);
+  position: relative;
+  height: calc(880 * var(--u));
+  overflow: hidden;
+}
+
+.portfolio-piece {
+  position: absolute;
+  left: calc((var(--x) - 68) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  transform-origin: var(--hinge);
+  transition: transform var(--seconds) var(--spring) var(--delay);
+  animation: portfolio-unfold var(--seconds) var(--spring) var(--delay) backwards;
+}
+
+.portfolio-piece--fixed {
+  animation: none;
+}
+
+[data-folded='true'] .portfolio-piece:not(.portfolio-piece--fixed) {
+  transform: scale(0) rotate(var(--tilt));
+}
+
+@keyframes portfolio-unfold {
+  from {
+    transform: scale(0) rotate(var(--tilt));
+  }
+}
+
+.portfolio-page .portfolio-name {
+  position: absolute;
+  inset: calc(322 * var(--u)) 0 auto;
+  color: var(--cream);
+  font-size: calc(252 * var(--u));
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-shadow: calc(3 * var(--u)) calc(4 * var(--u)) calc(9 * var(--u)) rgb(50 20 10 / 0.42);
+  transition: color 0.5s, text-shadow 0.5s;
+}
+
+.portfolio-name span {
+  display: block;
+}
+
+.portfolio-name span + span {
+  margin-top: calc(-52 * var(--u));
+  font-size: calc(186 * var(--u));
+}
+
+/* Folded, the cream name would vanish into the background, so it darkens. */
+[data-folded='true'] .portfolio-name {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.portfolio-intro {
+  max-width: 660px;
+  margin: 18px auto 12px !important;
+  padding: 0 var(--gutter);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  line-height: 1.5;
+}
+
+/* Projects ---------------------------------------------------------------- */
+
+.portfolio-branch {
+  display: block;
+  width: calc(100% + 80px);
+  max-width: none;
+  height: 100px;
+  margin-left: -40px;
+}
+
+.portfolio-branch--flip {
+  scale: -1 1;
+}
+
+.portfolio-projects .portfolio-column > h2 {
+  margin: 10px 0 56px;
+}
+
+.portfolio-project-list {
+  display: grid;
+  gap: 56px;
+  margin-bottom: 48px !important;
+}
+
+.portfolio-project {
+  position: relative;
+  width: min(100%, 300px);
+}
+
+.portfolio-project:nth-child(even) {
+  justify-self: end;
+}
+
+.portfolio-project-picture {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  margin-bottom: 18px;
+}
+
+.portfolio-project-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portfolio-project-leaf {
+  position: absolute;
+  top: -38px;
+  left: -18px;
+  width: 76px;
+  max-height: 84px;
+  object-fit: contain;
+  rotate: -8deg;
+  transition: translate 0.5s var(--spring);
+}
+
+.portfolio-project:nth-child(even) .portfolio-project-leaf {
+  right: -18px;
+  left: auto;
+  rotate: 12deg;
+}
+
+/* No picture yet: the leaf fills the space instead. */
+.portfolio-project .portfolio-project-picture[data-empty='true'] .portfolio-project-leaf {
+  inset: 0 auto auto 0;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: none;
+  rotate: -6deg;
+}
+
+.portfolio-project button {
   padding: 0;
   border: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
+  background: none;
+  letter-spacing: inherit;
+  text-align: left;
+}
+
+/* The whole card opens the project. */
+.portfolio-project button::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.portfolio-project button:focus-visible {
+  outline: none;
+}
+
+.portfolio-project:has(button:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 14px;
+}
+
+.portfolio-project p {
+  margin-top: 8px;
+}
+
+@media (hover: hover) {
+  .portfolio-project:hover .portfolio-project-leaf {
+    translate: 0 12px;
+  }
+
+  .portfolio-project:hover button {
+    color: var(--red);
+  }
+}
+
+/* Experience -------------------------------------------------------------- */
+
+.portfolio-experience {
+  padding-top: 110px;
+}
+
+.portfolio-experience > h2 {
+  padding: 0 var(--gutter) 30px;
+  text-align: center;
+}
+
+.portfolio-jobs {
+  display: grid;
+  gap: 38px;
+  padding: 20px var(--gutter) 0 !important;
+}
+
+.portfolio-jobs li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 22px;
+}
+
+.portfolio-jobs p {
+  margin-top: 8px;
+}
+
+.portfolio-hanger {
+  position: relative;
+}
+
+.portfolio-logo {
+  display: block;
+  max-width: 100%;
+  max-height: 76px;
+  margin-inline: auto;
+}
+
+.portfolio-logo--leaf {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+
+.portfolio-experience .portfolio-column {
+  margin-top: 50px;
+  text-align: center;
+}
+
+.portfolio-more {
+  display: grid;
+  gap: 40px;
+  padding-top: 50px;
+  text-align: left;
+}
+
+.portfolio-more :is(p, li, span) {
+  text-wrap: pretty;
+}
+
+.portfolio-more h3 {
+  margin-bottom: 18px;
+}
+
+.portfolio-more ul + h3 {
+  margin-top: 44px;
+}
+
+.portfolio-more ul {
+  display: grid;
+  gap: 18px;
+}
+
+.portfolio-more li :is(span, strong, a) {
+  display: block;
+}
+
+.portfolio-school-logo {
+  float: left;
+  width: 44px;
+  height: 52px;
+  margin: 4px 16px 24px 0;
+  object-fit: contain;
+}
+
+/* Skills ------------------------------------------------------------------ */
+
+.portfolio-skills {
+  padding-top: 110px;
+}
+
+.portfolio-wind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 24px;
+  padding-top: 44px !important;
+}
+
+.portfolio-wind li {
+  font-size: 1.45rem;
+  letter-spacing: -0.015em;
   white-space: nowrap;
+  rotate: var(--tilt);
+}
+
+.portfolio-wind-leaf img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+/* Contact ----------------------------------------------------------------- */
+
+.portfolio-contact {
+  position: relative;
+  padding-top: 110px;
+}
+
+.portfolio-contact h2 {
+  font-size: clamp(2.6rem, 6.5vw, 5.25rem);
+}
+
+.portfolio-contact ul {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  margin-top: 16px;
+  font-size: 1.25rem;
+}
+
+.portfolio-contact li > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.portfolio-pile {
+  position: relative;
+  height: 480px;
+  margin-top: -60px;
+  overflow: hidden;
+}
+
+.portfolio-pile-leaf {
+  /* Leaves grow with very wide screens so the pile never thins out. */
+  --px: max(1px, 100vw / 1440);
+  position: absolute;
+  left: var(--left);
+  bottom: calc(var(--bottom) * 1px);
+  width: calc(var(--w) * var(--px));
+}
+
+.portfolio-pile-bird {
+  position: absolute;
+  right: 22px;
+  bottom: 165px;
+  width: 230px;
+}
+
+/* Dialogs ----------------------------------------------------------------- */
+
+.portfolio-dialog {
+  width: min(100%, 860px);
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.portfolio-dialog::backdrop {
+  background: rgb(44 21 18 / 0.45);
+}
+
+.portfolio-dialog-inner {
+  display: grid;
+  gap: 18px;
+  padding: 26px var(--gutter) 34px;
+}
+
+.portfolio-dialog-inner > * {
+  min-width: 0;
+}
+
+.portfolio-dialog-inner > p {
+  text-wrap: pretty;
+}
+
+.portfolio-page .portfolio-dialog-close {
+  position: sticky;
+  top: 10px;
+  z-index: 1;
+  justify-self: end;
+  min-width: 44px;
+  min-height: 44px;
+  margin-bottom: -44px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--card);
+  color: var(--red);
+  font-style: italic;
+}
+
+.portfolio-dialog h2 {
+  padding-right: 80px;
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+}
+
+.portfolio-dialog-blurb {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.portfolio-gallery {
+  display: flex;
+  gap: 14px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter) 12px;
+  overflow-x: auto;
+  scroll-padding: 0 var(--gutter);
+  scroll-snap-type: x proximity;
+}
+
+.portfolio-slide {
+  flex: none;
+  width: auto;
+  max-width: calc(100vw - 2 * var(--gutter) - 30px);
+  height: clamp(190px, 40vw, 330px);
+  border: 0;
+  object-fit: contain;
+  scroll-snap-align: start;
+}
+
+.portfolio-slide--embed {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.portfolio-tech {
+  font-size: 0.95rem;
+}
+
+.portfolio-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+.portfolio-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.portfolio-dialog--email {
+  width: min(100% - 32px, 480px);
+}
+
+.portfolio-dialog--email .portfolio-text-button {
+  justify-self: start;
+}
+
+.portfolio-email-address {
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+/* 600px and up ------------------------------------------------------------ */
+
+@media (min-width: 600px) {
+  .portfolio-page {
+    --gutter: 48px;
+  }
+
+  .portfolio-branch {
+    height: 150px;
+  }
+
+  .portfolio-project-list {
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    justify-content: space-between;
+    gap: 90px 40px;
+    margin-bottom: 70px !important;
+  }
+
+  .portfolio-project:nth-child(even) {
+    margin-top: 80px;
+  }
+
+  .portfolio-jobs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .portfolio-wind {
+    gap: 34px 48px;
+  }
+
+  .portfolio-wind li {
+    font-size: 1.9rem;
+    translate: 0 var(--drift);
+  }
+
+  .portfolio-wind-leaf img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .portfolio-pile {
+    height: 520px;
+    margin-top: -170px;
+  }
+
+  .portfolio-pile-bird {
+    right: 13%;
+    bottom: 150px;
+    width: 330px;
+  }
+
+  .portfolio-dialog-inner {
+    padding-block: 40px 46px;
+  }
+}
+
+/* 900px and up: three loose columns of falling cards ----------------------- */
+
+@media (min-width: 900px) {
+  .portfolio-branch {
+    height: 210px;
+  }
+
+  .portfolio-projects .portfolio-column > h2 {
+    margin: -10px 0 70px;
+  }
+
+  .portfolio-project-list {
+    grid-template-columns: repeat(3, minmax(0, 300px));
+    gap: 80px clamp(30px, 5vw, 80px);
+  }
+
+  .portfolio-project,
+  .portfolio-project:nth-child(even) {
+    justify-self: start;
+    margin-top: 0;
+    translate: var(--sway, 0) 0;
+  }
+
+  .portfolio-project-leaf {
+    left: -30px;
+    width: 88px;
+  }
+
+  .portfolio-project:nth-child(even) .portfolio-project-leaf {
+    right: -30px;
+  }
+
+  .portfolio-project:nth-child(3n + 1) {
+    margin-top: 50px;
+  }
+
+  .portfolio-project:nth-child(3n + 2) {
+    margin-top: 130px;
+  }
+
+  .portfolio-project:nth-child(6n + 4) {
+    --sway: 5vw;
+  }
+
+  .portfolio-project:nth-child(6n + 5) {
+    --sway: -1vw;
+  }
+
+  .portfolio-project:nth-child(6n + 2) {
+    --sway: 1.5vw;
+  }
+
+  .portfolio-more {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 60px;
+  }
+
+  .portfolio-pile {
+    margin-top: -230px;
+  }
+}
+
+/* 1100px and up: jobs hang from the branch --------------------------------- */
+
+@media (min-width: 1100px) {
+  .portfolio-experience > h2 {
+    padding-bottom: 60px;
+  }
+
+  .portfolio-perch {
+    position: relative;
+  }
+
+  .portfolio-perch .portfolio-branch {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    pointer-events: none;
+  }
+
+  .portfolio-jobs {
+    position: relative;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 40px;
+    max-width: 1440px;
+    margin: 0 auto !important;
+    padding-top: 118px !important;
+  }
+
+  .portfolio-jobs li {
+    display: block;
+  }
+
+  .portfolio-hanger {
+    /* --tie is where the middle of the branch sits above each string. */
+    --tie: clamp(-31px, 66px - 4.4vw, 0px);
+    --drop: 80px;
+    width: 120px;
+    margin-bottom: 26px;
+    padding-top: var(--drop);
+    transform-origin: 50% 0;
+    transition: rotate 0.6s var(--spring);
+  }
+
+  .portfolio-jobs li:nth-child(2) .portfolio-hanger {
+    --tie: -35px;
+    --drop: 150px;
+  }
+
+  .portfolio-jobs li:nth-child(3) .portfolio-hanger {
+    --tie: -33px;
+    --drop: 56px;
+  }
+
+  .portfolio-jobs li:nth-child(4) .portfolio-hanger {
+    --tie: -23px;
+    --drop: 126px;
+  }
+
+  .portfolio-jobs li:nth-child(5) .portfolio-hanger {
+    --tie: -30px;
+    --drop: 92px;
+  }
+
+  .portfolio-hanger::before {
+    position: absolute;
+    top: var(--tie);
+    left: 50%;
+    width: 1px;
+    height: calc(var(--drop) - var(--tie));
+    background: var(--bark);
+    content: '';
+  }
+
+  .portfolio-logo {
+    position: relative;
+    max-height: 96px;
+  }
+
+  .portfolio-logo--leaf {
+    width: 104px;
+    height: 104px;
+    max-height: none;
+  }
+
+  /* The string should reach into the leaf, not stop at its box. */
+  .portfolio-hanger:has(.portfolio-logo--leaf)::before {
+    height: calc(var(--drop) - var(--tie) + 36px);
+  }
+
+  .portfolio-experience .portfolio-column {
+    margin-top: 80px;
+  }
+}
+
+@media (min-width: 1100px) and (hover: hover) {
+  .portfolio-jobs li:hover .portfolio-hanger {
+    rotate: 3deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.portfolio-page) {
+    scroll-behavior: auto;
+  }
+
+  .portfolio-page *,
+  .portfolio-page *::before {
+    animation: none !important;
+    transition: none !important;
+  }
 }

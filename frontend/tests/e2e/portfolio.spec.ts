@@ -10,130 +10,139 @@ function collectErrors(page: Page): string[] {
   return errors
 }
 
-test('portfolio home renders the cloud scene and animates', async ({ page }) => {
-  const errors = collectErrors(page)
-
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Chloe Houvardas' })).toBeVisible()
-  await expect(page.getByText('Hey! Welcome to my little corner of the sky')).toBeVisible()
-  for (const label of ['About', 'Projects', 'Skills', 'Contact']) {
-    await expect(page.getByRole('button', { name: label })).toBeVisible()
-  }
-
-  const canvas = page.locator('.portfolio-canvas')
-  await expect(canvas).toBeVisible()
-  const box = await canvas.boundingBox()
-  expect(box).not.toBeNull()
-  expect(box!.width).toBeGreaterThan(100)
-  expect(box!.height).toBeGreaterThan(100)
-
-  // Let the texture load and animation start, then confirm it actually moves.
-  await page.waitForTimeout(1500)
-  const shotA = await canvas.screenshot()
-  await page.waitForTimeout(1500)
-  const shotB = await canvas.screenshot()
-  expect(shotA.equals(shotB)).toBe(false)
-
-  expect(errors).toEqual([])
-})
-
-test('flying to a section and back works', async ({ page }) => {
-  const errors = collectErrors(page)
-
-  await page.goto('/')
-  await page.getByRole('button', { name: 'About' }).click()
-
-  // The 5s expect timeout absorbs the ~2s flight.
-  await expect(page.getByRole('heading', { name: 'About' })).toBeVisible()
-  await expect(page.locator('strong', { hasText: 'Chloe Houvardas' })).toBeVisible()
-
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('button', { name: 'About' })).toBeVisible()
-
-  expect(errors).toEqual([])
-})
-
-test('projects section lists Devpost projects and flags winners', async ({ page }) => {
-  const errors = collectErrors(page)
-
-  // Demo embeds point at Vimeo/YouTube; answer them with a blank page so the
-  // third-party player's own network chatter stays out of this run.
+// Fonts and demo embeds come from other sites; answer them with a blank page so
+// their network chatter stays out of these runs.
+test.beforeEach(async ({ page }) => {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) =>
-    route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>stub</title>' }),
+    route.fulfill({
+      status: 200,
+      contentType: route.request().resourceType() === 'stylesheet' ? 'text/css' : 'text/html',
+      body: '',
+    }),
   )
+})
+
+test('home shows every section, and the collage folds and unfolds', async ({ page }) => {
+  const errors = collectErrors(page)
 
   await page.goto('/')
-  await page.getByRole('button', { name: 'Projects' }).click()
-
-  // All eight Devpost projects plus Nucleus, Policy Royale and DataGuardians,
-  // newest first.
-  const toggles = page.locator('.portfolio-project-toggle')
-  await expect(toggles).toHaveCount(11)
-
-  // Winners first (newest first), then the rest (newest first).
-  await expect(toggles.first()).toContainText('Paper Cuts')
-  await expect(toggles.nth(7)).toContainText('Ensemble')
-  await expect(toggles.last()).toContainText('Bias Buddy')
-  const winners = page.locator('.portfolio-project--winner')
-  await expect(winners).toHaveCount(7)
-  for (let i = 0; i < 7; i++) {
-    await expect(page.locator('.portfolio-project').nth(i)).toHaveClass(/portfolio-project--winner/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Chloe Houvardas' })).toBeVisible()
+  for (const name of ['Projects', 'Where I’ve perched', 'Skills', 'Come say hello']) {
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
 
-  // Winners wear the ribbon; the rest don't.
-  const prismToggle = page.getByRole('button', { name: /prism/i })
-  await expect(prismToggle.locator('.portfolio-project-winner')).toHaveText(/winner/i)
-  const ensembleToggle = page.getByRole('button', { name: /ensemble/i })
-  await expect(ensembleToggle.locator('.portfolio-project-winner')).toHaveCount(0)
+  const stage = page.locator('.portfolio-stage')
+  await page.getByRole('button', { name: 'Fold it up' }).click()
+  await expect(stage).toHaveAttribute('data-folded', 'true')
+  await page.getByRole('button', { name: 'Unfold it' }).click()
+  await expect(stage).toHaveAttribute('data-folded', 'false')
 
-  // Collapsed details are hidden until the card is expanded.
-  const detail = page.getByText('eight kinds of misinformation')
-  await expect(prismToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(detail).not.toBeVisible()
+  expect(errors).toEqual([])
+})
 
-  await prismToggle.click()
-  await expect(prismToggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(detail).toBeVisible()
-  await expect(page.getByText('HackHer 2026')).toBeVisible()
-  await expect(page.locator('.portfolio-project-award', { hasText: 'First Place' }).first()).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Devpost' }).first()).toHaveAttribute(
+test('section links scroll to their section', async ({ page }) => {
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Sections' })
+  for (const [label, id] of [
+    ['Contact', 'contact'],
+    ['Skills', 'skills'],
+    ['Experience', 'experience'],
+    ['Projects', 'projects'],
+  ]) {
+    await nav.getByRole('link', { name: label }).press('Enter')
+    await expect(page).toHaveURL(new RegExp(`#${id}$`))
+    await expect(page.locator(`#${id}`)).toBeInViewport()
+  }
+})
+
+test('a project opens from the keyboard and closes three ways', async ({ page }) => {
+  const errors = collectErrors(page)
+
+  await page.goto('/')
+  const prism = page.getByRole('button', { name: 'Prism' })
+  const dialog = page.getByRole('dialog', { name: 'Prism' })
+
+  await prism.press('Enter')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByText('eight kinds of misinformation')).toBeVisible()
+  await expect(dialog.locator('iframe[title="Prism demo video"]')).toHaveCount(1)
+  await expect(dialog.getByRole('link', { name: 'Devpost' })).toHaveAttribute(
     'href',
     'https://devpost.com/software/prism-5j2tda',
   )
 
-  // The demo embed mounts on expand and stays on this page.
-  const demo = page.locator('iframe[title="Prism demo video"]')
-  await expect(demo).toHaveCount(1)
-  await expect(page).toHaveURL(/\/$/)
+  // Closing unmounts the demo and hands focus back to the card.
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(prism).toBeFocused()
 
-  // Collapsing hides the details and unmounts the embed.
-  await prismToggle.click()
-  await expect(prismToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(detail).not.toBeVisible()
-  await expect(demo).toHaveCount(0)
+  await prism.click()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(dialog).toHaveCount(0)
+
+  await prism.click()
+  await expect(dialog).toBeVisible()
+  await page.mouse.click(5, 5)
+  await expect(dialog).toHaveCount(0)
 
   expect(errors).toEqual([])
 })
 
-test('skills section shows resume skills as icons with a pausable ticker', async ({ page }) => {
-  const errors = collectErrors(page)
-
+test('the rest of the projects sit behind a button', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Skills' }).click()
-  await expect(page.getByRole('heading', { name: 'Skills' })).toBeVisible()
+  const cards = page.locator('.portfolio-project')
+  await expect(cards).toHaveCount(8)
+  await expect(cards.first()).toContainText('Paper Cuts')
 
-  for (const group of ['Languages', 'Frameworks & AI/ML', 'Cloud, Data & Tools']) {
-    await expect(page.getByRole('region', { name: group })).toBeVisible()
-  }
-  await expect(page.locator('.portfolio-skill')).toHaveCount(27)
-  await expect(page.locator('.portfolio-skill', { hasText: 'GitHub Actions' })).toBeVisible()
+  await page.getByRole('button', { name: 'Show 5 more projects' }).click()
+  await expect(cards).toHaveCount(13)
+  await expect(cards.last()).toContainText('Bias Buddy')
 
-  // The decorative ticker pauses from the keyboard as well as by tap.
-  const pause = page.getByRole('button', { name: 'Pause logo ticker' })
-  await pause.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('button', { name: 'Play logo ticker' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.portfolio-marquee')).toHaveAttribute('data-paused', 'true')
-
-  expect(errors).toEqual([])
+  await page.getByRole('button', { name: 'Show fewer projects' }).click()
+  await expect(cards).toHaveCount(8)
 })
+
+test('every job has a logo, a term and a year', async ({ page }) => {
+  await page.goto('/')
+  const jobs = page.locator('.portfolio-jobs li')
+  await expect(jobs).toHaveCount(5)
+  await expect(jobs.locator('.portfolio-logo--leaf')).toHaveCount(0)
+  for (const [i, text] of [
+    'Winter 2027',
+    'Fall 2026',
+    'Summer 2026',
+    'Summer 2025',
+    'Summer 2024',
+  ].entries()) {
+    await expect(jobs.nth(i)).toContainText(text)
+  }
+
+  const more = page.getByRole('button', { name: 'School, clubs and more about me' })
+  await more.click()
+  await expect(page.getByRole('heading', { name: 'Education' })).toBeVisible()
+  await page.getByRole('button', { name: 'Show less' }).click()
+  await expect(page.getByRole('heading', { name: 'Education' })).toHaveCount(0)
+})
+
+test('the email dialog copies the address', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Email' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Email' })
+  await dialog.getByRole('button', { name: 'Copy address' }).click()
+  await expect(dialog.getByRole('button', { name: 'Copied!' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('work@chloehouvardas.com')
+})
+
+for (const width of [320, 390, 768, 1100, 1440]) {
+  test(`nothing spills sideways at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Show 5 more projects' }).click()
+    await page.getByRole('button', { name: 'School, clubs and more about me' }).click()
+    const spill = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(spill).toBe(0)
+  })
+}

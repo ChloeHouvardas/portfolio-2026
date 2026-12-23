@@ -1,14 +1,11 @@
 import { lazy, Suspense } from 'react'
 import { usePathname } from './router'
 
-// Lazy: both pages pull in three.js; split so each route loads only its own scene.
+// Lazy, so the portfolio doesn't load the three.js scene that /clouds needs.
 const CloudsPage = lazy(() => import('./pages/Clouds/CloudsPage'))
 const PortfolioPage = lazy(() => import('./pages/Portfolio/PortfolioPage'))
 
-/**
- * Shown while the portfolio chunk loads: the same sky and title as the
- * portfolio hero, inline-styled so it needs nothing from the lazy chunk.
- */
+/** Shown while the portfolio chunk loads, in the same colours as the page. */
 function HomeFallback() {
   return (
     <div
@@ -17,16 +14,14 @@ function HomeFallback() {
         inset: 0,
         display: 'grid',
         placeItems: 'center',
-        background: 'linear-gradient(#a8b6c4 0%, #e8edf2 78%)',
+        background: '#e4e4e4',
       }}
     >
       <h1
         style={{
           margin: 0,
-          color: '#1d1d1f',
-          fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif",
-          fontWeight: 600,
-          letterSpacing: '-0.005em',
+          color: '#2c1512',
+          fontFamily: "'Libre Caslon Text', Georgia, serif",
           fontSize: 'clamp(2.5rem, 6vw, 3.5rem)',
         }}
       >

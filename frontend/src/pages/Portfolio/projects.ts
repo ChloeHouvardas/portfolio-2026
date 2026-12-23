@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import type { ArtName } from './art'
 import ensembleStage from './media/ensemble-stage.jpg'
 import ensembleConsole from './media/ensemble-console.jpg'
 import ensembleWand from './media/ensemble-wand.jpg'
@@ -36,34 +36,42 @@ import biasBuddyCover from './media/bias-buddy-cover.jpg'
 
 /** A gallery slide: 'image' is a still, 'video' a local mp4/webm, and
  *  'embed' a Vimeo or YouTube demo (mounted only while the card is open). */
-type MediaItem =
+export type MediaItem =
   | { type: 'image'; src: string; alt: string }
   | { type: 'video'; src: string }
   | { type: 'embed'; provider: 'vimeo' | 'youtube'; id: string }
 
-interface Project {
+export interface Project {
   id: string
   name: string
   blurb: string
   detail: string
   hackathon: string
-  /** Prizes exactly as Devpost lists them. Non-empty means the card wears
-   *  the Winner ribbon. */
+  /** Prizes exactly as Devpost lists them. */
   awards: string[]
   tech: string
   /** Devpost page, or the public posts and articles that tell the story. */
   links: { label: string; href: string }[]
   github?: string
   media: MediaItem[]
+  /** Picture on the card. Without one, the card shows its leaf large instead. */
+  cover?: string
+  /** Which part of the picture to keep when it's cropped; the middle by default. */
+  coverAt?: 'top'
+  /** Leaf or feather pinned to the card. */
+  leaf: ArtName
+  /** One line under the card: the headline result, or where it was made. */
+  result: string
 }
 
-/** Mirrors https://devpost.com/ToastDuck, newest first, plus wins that live
- *  outside Devpost: Nucleus (QTMA product team), Policy Royale (Fintech80
- *  Chengdu) and DataGuardians (Trustworthy AI Lab x GES). Winners are
- *  listed first at render time; see PROJECTS below. */
-const ALL_PROJECTS: Project[] = [
+/** Mirrors https://devpost.com/ToastDuck, plus wins and projects that live
+ *  outside Devpost. FEATURED and MORE below set what shows, in what order. */
+const ALL: Project[] = [
   {
     id: 'ensemble',
+    cover: ensembleStage,
+    leaf: 'leaf-3',
+    result: 'Hack the 6ix 2026',
     name: 'Ensemble',
     blurb: 'Conduct a room full of phones like an orchestra',
     detail:
@@ -82,6 +90,9 @@ const ALL_PROJECTS: Project[] = [
   },
   {
     id: 'paper-cuts',
+    cover: paperCutsCover,
+    leaf: 'leaf-4',
+    result: 'Track grand prize, UC Berkeley AI Hackathon 2026',
     name: 'Paper Cuts',
     blurb: 'Draw a doodle, watch it become a playable game piece',
     detail:
@@ -100,6 +111,9 @@ const ALL_PROJECTS: Project[] = [
   },
   {
     id: 'auctopus',
+    cover: auctopusArtifacts,
+    leaf: 'leaf-1',
+    result: 'Two track wins, SOON Hackathon',
     name: 'Auctopus',
     blurb: 'One pipeline from product idea to 3D prototype and feedback',
     detail:
@@ -118,6 +132,9 @@ const ALL_PROJECTS: Project[] = [
   },
   {
     id: 'prism',
+    cover: prismHero,
+    leaf: 'berries',
+    result: 'First place, HackHer 2026',
     name: 'Prism',
     blurb: 'A Chrome extension that shows the full spectrum of the truth',
     detail:
@@ -136,6 +153,9 @@ const ALL_PROJECTS: Project[] = [
   },
   {
     id: 'orca',
+    cover: orcaCover,
+    leaf: 'feather-3',
+    result: 'First place, QHacks 2026',
     name: 'Orca',
     blurb: 'Hum it, say it, and the composer agent builds the track',
     detail:
@@ -154,6 +174,9 @@ const ALL_PROJECTS: Project[] = [
   },
   {
     id: 'ghostwriter',
+    cover: ghostwriterLanding,
+    leaf: 'leaf-2',
+    result: 'ConUHacks X',
     name: 'GhostWriter',
     blurb: 'Turn handwritten chaos into digital order',
     detail:
@@ -172,6 +195,10 @@ const ALL_PROJECTS: Project[] = [
   },
   {
     id: 'nucleus',
+    cover: nucleusApp,
+    coverAt: 'top',
+    leaf: 'leaf-1',
+    result: 'Winner, McKinsey Demo Day',
     name: 'Nucleus',
     blurb: 'The all-in-one student planner used by 100+ Queen\'s students',
     detail:
@@ -195,6 +222,9 @@ const ALL_PROJECTS: Project[] = [
   },
   {
     id: 'arborroute',
+    cover: arborrouteDashboard,
+    leaf: 'maple-sprig',
+    result: 'QHacks 2025',
     name: 'ArborRoute',
     blurb: 'A Fitbit and Strava for tree planters',
     detail:
@@ -213,6 +243,9 @@ const ALL_PROJECTS: Project[] = [
   },
   {
     id: 'policy-royale',
+    cover: policyRoyaleStage,
+    leaf: 'leaf-2',
+    result: 'First place, Fintech80 Chengdu 2024',
     name: 'Policy Royale',
     blurb: 'An AI underwriter and dynamic policy tool for autonomous-vehicle insurance',
     detail:
@@ -239,6 +272,9 @@ const ALL_PROJECTS: Project[] = [
   },
   {
     id: 'clean-room',
+    cover: cleanRoomPoster,
+    leaf: 'leaf-3',
+    result: 'First place, 2024 GenAI Hackathon at UCLA',
     name: 'DataGuardians',
     blurb: 'A confidential data clean room on Intel TDX with TPM attestation',
     detail:
@@ -265,6 +301,9 @@ const ALL_PROJECTS: Project[] = [
   },
   {
     id: 'bias-buddy',
+    cover: biasBuddyCover,
+    leaf: 'small-leaf-2',
+    result: 'QHacks 2024',
     name: 'Bias Buddy',
     blurb: 'Your best buddy for finding the bias in your data and models',
     detail:
@@ -275,149 +314,53 @@ const ALL_PROJECTS: Project[] = [
     links: [{ label: 'Devpost', href: 'https://devpost.com/software/bias-buddy-qhcrvl' }],
     media: [{ type: 'image', src: biasBuddyCover, alt: "Bias Buddy's Devpost cover: a tabby cat on a festive tablecloth" }],
   },
+  {
+    id: 'helios',
+    leaf: 'leaf-1',
+    result: 'First place, Chengdu80 2026',
+    name: 'Helios',
+    blurb: 'A platform for building small-business finance apps with AI agents you can audit',
+    detail:
+      'Helios lets coding agents build custom financial apps for small businesses, with trustworthy, long-running agents inside them. I captained the team and built the action agent and the audit agent builder: the frameworks a coding agent uses to create those agents to our standard.',
+    hackathon: 'Chengdu80 Fintech Hackathon 2026',
+    awards: ['First Place', 'Team Popularity Award'],
+    tech: 'AI agents · Qwen',
+    links: [],
+    media: [],
+  },
+  {
+    id: 'warble',
+    leaf: 'maple-sprig',
+    result: 'In progress',
+    name: 'Warble',
+    blurb: 'A Mac app where every goal is a bird living on your desktop',
+    detail:
+      'Each goal or hobby gets its own bird. Warble checks your calendar for free time and offers to slot some in, using Apple’s on-device models.',
+    hackathon: 'Personal project',
+    awards: [],
+    tech: 'Swift · macOS · Apple Foundation Models',
+    links: [],
+    media: [],
+  },
 ]
 
-/** Winners first, then the rest — each group keeps its newest-first order. */
-const PROJECTS: Project[] = [
-  ...ALL_PROJECTS.filter((p) => p.awards.length > 0),
-  ...ALL_PROJECTS.filter((p) => p.awards.length === 0),
-]
-
-const EMBED_SRC = {
-  vimeo: (id: string) => `https://player.vimeo.com/video/${id}?dnt=1`,
-  youtube: (id: string) => `https://www.youtube-nocookie.com/embed/${id}?rel=0`,
+const byId = (id: string): Project => {
+  const project = ALL.find((p) => p.id === id)
+  if (!project) throw new Error(`Unknown project: ${id}`)
+  return project
 }
 
-function WinnerRibbon() {
-  return (
-    <span className="portfolio-project-winner">
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-        <path d="M5.2 9.6 4 15l4-2 4 2-1.2-5.4" fill="currentColor" opacity="0.55" />
-        <circle cx="8" cy="6" r="4.6" fill="currentColor" />
-        <path
-          d="m8 3.6.85 1.75 1.9.28-1.38 1.35.33 1.9L8 7.98l-1.7.9.33-1.9-1.38-1.35 1.9-.28z"
-          fill="#fff"
-        />
-      </svg>
-      Winner
-    </span>
-  )
-}
+/** Always on the page, in this order. */
+export const FEATURED = [
+  'paper-cuts',
+  'helios',
+  'orca',
+  'policy-royale',
+  'prism',
+  'clean-room',
+  'nucleus',
+  'warble',
+].map(byId)
 
-export default function ProjectsBody() {
-  const [openId, setOpenId] = useState<string | null>(null)
-
-  return (
-    <ul className="portfolio-projects">
-      {PROJECTS.map((p) => {
-        const isOpen = openId === p.id
-        const won = p.awards.length > 0
-        return (
-          <li
-            key={p.id}
-            className={
-              [
-                'portfolio-project',
-                isOpen && 'portfolio-project--open',
-                won && 'portfolio-project--winner',
-              ]
-                .filter(Boolean)
-                .join(' ')
-            }
-          >
-            <button
-              type="button"
-              className="portfolio-project-toggle"
-              aria-expanded={isOpen}
-              aria-controls={`portfolio-project-${p.id}`}
-              onClick={() => setOpenId(isOpen ? null : p.id)}
-            >
-              <span>
-                <span className="portfolio-project-name">
-                  {p.name}
-                  {won && <WinnerRibbon />}
-                </span>
-                <span className="portfolio-project-blurb">{p.blurb}</span>
-              </span>
-              <span className="portfolio-project-chevron" aria-hidden="true">
-                ›
-              </span>
-            </button>
-            <div className="portfolio-project-details" id={`portfolio-project-${p.id}`}>
-              <div className="portfolio-project-details-inner">
-                <div className="portfolio-project-details-content">
-                  <div
-                    className="portfolio-project-gallery"
-                    role="group"
-                    aria-label={`${p.name} gallery`}
-                  >
-                    {p.media.map((m) => {
-                      if (m.type === 'embed') {
-                        // Mounted only while expanded so collapsed cards
-                        // don't load third-party players in the background.
-                        return isOpen ? (
-                          <iframe
-                            key={m.id}
-                            className="portfolio-project-slide portfolio-project-slide--embed"
-                            src={EMBED_SRC[m.provider](m.id)}
-                            title={`${p.name} demo video`}
-                            loading="lazy"
-                            allow="fullscreen; picture-in-picture"
-                            allowFullScreen
-                          />
-                        ) : null
-                      }
-                      if (m.type === 'video') {
-                        return (
-                          <video
-                            key={m.src}
-                            className="portfolio-project-slide"
-                            src={m.src}
-                            controls
-                            playsInline
-                            preload="metadata"
-                          />
-                        )
-                      }
-                      return (
-                        <img
-                          key={m.src}
-                          className="portfolio-project-slide"
-                          src={m.src}
-                          alt={m.alt}
-                          loading="lazy"
-                        />
-                      )
-                    })}
-                  </div>
-                  <p className="portfolio-project-event">
-                    <span className="portfolio-project-hackathon">{p.hackathon}</span>
-                    {p.awards.map((award) => (
-                      <span key={award} className="portfolio-project-award">
-                        {award}
-                      </span>
-                    ))}
-                  </p>
-                  <p>{p.detail}</p>
-                  <p className="portfolio-project-tech">{p.tech}</p>
-                  <p className="portfolio-project-links">
-                    {p.links.map((l) => (
-                      <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
-                        {l.label}
-                      </a>
-                    ))}
-                    {p.github && (
-                      <a href={p.github} target="_blank" rel="noreferrer">
-                        GitHub
-                      </a>
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
+/** Behind the "more projects" button. */
+export const MORE = ['auctopus', 'ensemble', 'ghostwriter', 'arborroute', 'bias-buddy'].map(byId)

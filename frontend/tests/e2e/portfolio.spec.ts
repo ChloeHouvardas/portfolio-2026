@@ -501,3 +501,27 @@ test('the cardinal at the top hops and sings too', async ({ page }) => {
   await expect(bird.locator('.portfolio-song')).toHaveCSS('animation-name', 'portfolio-sing')
   await expect(bird).toHaveAttribute('data-hopping', 'false', { timeout: 3000 })
 })
+
+// The opening collage, name, intro and button all fit the first screen,
+// including short laptop windows and phones held sideways.
+for (const [width, height] of [
+  ...VIEWPORTS,
+  [844, 390],
+  [1180, 820],
+  [1280, 649],
+  [1366, 657],
+  [1440, 760],
+] as const) {
+  test(`the whole opening is in frame at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    const box = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect)
+    const nav = await box('.portfolio-nav')
+    const collage = await box('.portfolio-collage')
+    const button = await box('.portfolio-hero > .portfolio-text-button')
+    expect(nav.top).toBeGreaterThanOrEqual(0)
+    expect(collage.left).toBeGreaterThanOrEqual(0)
+    expect(collage.right).toBeLessThanOrEqual(width)
+    expect(button.bottom).toBeLessThanOrEqual(height)
+  })
+}

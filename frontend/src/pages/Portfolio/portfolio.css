@@ -147,8 +147,14 @@ html:has(.portfolio-dialog[open]) {
   text-decoration: none;
 }
 
+/* The whole opening (nav, collage, intro and button) fits the first screen.
+   The collage is 1230 by 880, so its width is capped at what the height left
+   over after --hero-chrome (the nav, intro and button) allows. svh leaves
+   room for phone browser toolbars; vh is the fallback for older browsers. */
 .portfolio-stage {
-  max-width: 1320px;
+  --hero-chrome: 260px;
+  max-width: min(1320px, max(240px, (100vh - var(--hero-chrome)) * 1230 / 880));
+  max-width: min(1320px, max(240px, (100svh - var(--hero-chrome)) * 1230 / 880));
   margin: 0 auto;
   container-type: inline-size;
 }
@@ -1089,7 +1095,7 @@ html:has(.portfolio-dialog[open]) {
 }
 
 /* A lone card on the last row floats in the middle, not the corner. */
-@media (min-width: 900px) and (max-width: 1299.98px) {
+@media (min-width: 900px) and (max-width: 1099.98px) {
   .portfolio-project:last-child:nth-child(3n + 1) {
     --size: 90%;
     grid-column: 2;
@@ -1097,12 +1103,42 @@ html:has(.portfolio-dialog[open]) {
   }
 }
 
-/* 1300px and up: four columns so the cards spread across big screens ------ */
+/* 1100px and up: smaller cards in more columns, so a laptop screen shows
+   about two rows at once instead of one big one ------------------------- */
 
-@media (min-width: 1300px) {
+@media (min-width: 1100px) {
+  .portfolio-projects .portfolio-column > h2 {
+    margin-bottom: 44px;
+  }
+
   .portfolio-project-list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 80px clamp(40px, 4vw, 72px);
+    gap: 56px clamp(32px, 3vw, 52px);
+  }
+
+  .portfolio-project h3 {
+    font-size: 1.4rem;
+  }
+
+  .portfolio-project p {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .portfolio-project-picture {
+    margin-bottom: 14px;
+  }
+
+  .portfolio-project-leaf {
+    top: -30px;
+    left: -22px;
+    width: 70px;
+    max-height: 72px;
+  }
+
+  .portfolio-project:nth-child(even) .portfolio-project-leaf {
+    right: -22px;
   }
 
   .portfolio-project:nth-child(n) {
@@ -1113,31 +1149,83 @@ html:has(.portfolio-dialog[open]) {
   }
 
   .portfolio-project:nth-child(4n + 1) {
-    --rise: 30px;
+    --rise: 20px;
   }
 
   .portfolio-project:nth-child(4n + 2) {
-    --rise: 140px;
-    --size: 88%;
+    --rise: 90px;
+    --size: 90%;
     justify-self: end;
   }
 
   .portfolio-project:nth-child(4n + 3) {
-    --rise: 60px;
-    --size: 94%;
+    --rise: 40px;
+    --size: 95%;
     justify-self: center;
   }
 
   .portfolio-project:nth-child(4n) {
-    --rise: 170px;
-    --size: 86%;
+    --rise: 110px;
+    --size: 90%;
+    justify-self: end;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1399.98px) {
+  .portfolio-project:last-child:nth-child(4n + 1) {
+    grid-column: 2 / span 2;
+    width: calc((100% - clamp(32px, 3vw, 52px)) / 2);
+    justify-self: center;
+  }
+}
+
+/* 1400px and up: five columns ---------------------------------------------- */
+
+@media (min-width: 1400px) {
+  .portfolio-project-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .portfolio-project:nth-child(n) {
+    --rise: 0px;
+    --size: 100%;
+    justify-self: start;
+  }
+
+  .portfolio-project:nth-child(5n + 1) {
+    --rise: 20px;
+  }
+
+  .portfolio-project:nth-child(5n + 2) {
+    --rise: 90px;
+    --size: 92%;
     justify-self: end;
   }
 
-  .portfolio-project:last-child:nth-child(4n + 1) {
-    grid-column: 2 / span 2;
-    width: calc((100% - clamp(40px, 4vw, 72px)) / 2);
+  .portfolio-project:nth-child(5n + 3) {
+    --rise: 40px;
+    --size: 96%;
     justify-self: center;
+  }
+
+  .portfolio-project:nth-child(5n + 4) {
+    --rise: 110px;
+    --size: 92%;
+    justify-self: end;
+  }
+
+  .portfolio-project:nth-child(5n) {
+    --rise: 10px;
+  }
+
+  /* A short last row sits in the middle rather than hugging the left. */
+  .portfolio-project:nth-child(5n + 1):nth-last-child(3),
+  .portfolio-project:nth-child(5n + 1):nth-last-child(2) {
+    grid-column-start: 2;
+  }
+
+  .portfolio-project:nth-child(5n + 1):nth-last-child(1) {
+    grid-column-start: 3;
   }
 }
 
